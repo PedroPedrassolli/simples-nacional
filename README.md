@@ -115,14 +115,22 @@ data/selic.yml          Selic de cada mês (juros do atraso), atualizada todo m�
 data/mei.yml            salário mínimo e valores fixos do MEI de cada ano, com a fonte
 api/calcular.rb         função Ruby da Vercel: recebe os números e devolve o resultado e os passos (JSON)
 api/cnpj.rb             consulta opcional de CNPJ pela gem br_validators (BrasilAPI)
-web/                    React + TypeScript + Vite, build estático e pré-renderizado (formulário, resultado, memória)
+web/                    React + TypeScript estrito + Vite, build estático e pré-renderizado (formulário, resultado, memória)
 test/                   Minitest, com 100% das linhas cobertas
+docs/                   regra de cada arquivo com a fonte, cuidados no código, segredos e decisões (ADRs)
+scripts/                quando a Vercel deve publicar (só se mudou algo que vai para o ar)
+.github/                CI, merge automático, Jira, Uptime, Selic, imagens dos testes visuais, rodapé dos PRs
 ```
 
 - A regra fica num lugar só, em Ruby testável. A página só mostra o que a API devolve.
 - A função da Vercel guarda só o código (sem imagem de container), e a resposta tem
   cache de CDN: o resultado depende só dos números enviados.
-- A página é estática e roda com uma Content Security Policy sem `unsafe-inline`.
+- A página é estática e roda com uma Content Security Policy sem `unsafe-inline` e com
+  Trusted Types (`trusted-types 'none'`): nenhum código consegue montar HTML ou script a
+  partir de texto.
+- O código não tem comentários ([ADR 0001](docs/adr/0001-sem-comentarios.md)): a regra de
+  cada arquivo, com a fonte oficial, fica em [`docs/regras-por-arquivo.md`](docs/regras-por-arquivo.md)
+  e o que não é óbvio em [`docs/cuidados-no-codigo.md`](docs/cuidados-no-codigo.md).
 
 ### A biblioteca
 
@@ -255,10 +263,15 @@ npm ci
 npm run dev                  # página em http://localhost:5173 (usa a API publicada)
 npm test                     # funções do formulário, das chamadas à API e as convenções
 npm run typecheck            # TypeScript estrito
-npm run build && npm run test:e2e   # navegador: fluxos, acessibilidade, 320 px e imagens
+npm run lint                 # ESLint, com as regras de hooks do React
+npm run knip                 # arquivo, export ou dependência sem uso
+npm run format:check         # Prettier
+npm run build && npm run budget     # build e orçamento de tamanho (com brotli)
+npm run test:e2e             # navegador: fluxos, acessibilidade (axe, WCAG 2.2 AA), 320 px e imagens
 ```
 
-O fluxo de trabalho (cards, branches, PRs, merge automático) está no
+A CI roda tudo isso e mais o `npm audit`, o actionlint, o zizmor (segurança dos workflows) e o
+shellcheck. O fluxo de trabalho (cards, branches, PRs, merge automático) está no
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Monitoramento
@@ -281,6 +294,18 @@ O fluxo de trabalho (cards, branches, PRs, merge automático) está no
   conta toda.
 - **Jira Free:** sem regras de automação; os cards andam pelo `jira.yml`.
 - **BrasilAPI:** gratuita e sem chave; as respostas de CNPJ ficam um dia no cache da Vercel.
+
+## Documentação
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): fluxo de trabalho, comandos e armadilhas conhecidas.
+- [`docs/regras-por-arquivo.md`](docs/regras-por-arquivo.md): a regra de cada arquivo da
+  biblioteca, com a fonte oficial.
+- [`docs/cuidados-no-codigo.md`](docs/cuidados-no-codigo.md): o porquê do que não é óbvio no
+  código, nos testes e nos workflows.
+- Decisões: [código sem comentários](docs/adr/0001-sem-comentarios.md) e
+  [convenções do front](docs/adr/0002-convencoes-do-front.md).
+- [SECURITY.md](SECURITY.md): como avisar de uma falha. [`docs/SEGREDOS.md`](docs/SEGREDOS.md):
+  onde fica cada segredo e como trocar.
 
 ## Autor
 
