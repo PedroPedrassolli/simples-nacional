@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 module SimplesNacional
-  # Os passos "Faixa" e "Alíquota efetiva" de uma receita do mês.
   module PassoDaFaixa
     Passo = Passos::Passo
 
@@ -25,7 +24,6 @@ module SimplesNacional
 
     def self.exportacao(apurada, dados) = apurada.atividade.exportacao? ? "; #{dados.regras.res}, art. 23" : ""
 
-    # O começo do passo da faixa, com as duas exceções da RBT12.
     def self.texto_da_rbt12(rbt12, exportacao, regras)
       nome = exportacao ? "A RBT12 da exportação (que é separada da do mercado interno)" : "A RBT12"
       if rbt12.zero?
@@ -38,7 +36,6 @@ module SimplesNacional
         "última faixa (#{regras.res}, art. 22, § 5º), a"
     end
 
-    # "até R$ 180.000,00" na 1ª faixa; "de R$ 180.000,01 a R$ 360.000,00" nas outras.
     def self.limites(tabela, faixa)
       ate = Formato.reais(Calculo.centavos(faixa.ate))
       return "até #{ate}" if faixa.numero == 1

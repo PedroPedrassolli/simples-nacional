@@ -4,44 +4,23 @@ require "date"
 require "yaml"
 
 module SimplesNacional
-  # Lê as tabelas dos Anexos I a V da Lei Complementar nº 123/2006. Cada ano tem a sua
-  # pasta (data/anexos/2026, data/anexos/2027-2028), e Regras diz qual pasta vale para cada ano.
-  #
-  # Cada arquivo precisa dizer de onde veio (fonte oficial) e desde quando vale
-  # (vigência). Arquivo sem isso é recusado: número sem fonte não entra na conta.
-  #
-  #   SimplesNacional::Tabelas.todas("data/anexos/2026")[1].faixas.first
-  #   # => #<data SimplesNacional::Tabelas::Faixa numero=1, ate=(180000/1), aliquota=(1/25), deduzir=(0/1)>
-  #
-  # Os valores viram Rational (frações exatas), nunca Float: 7,30% é 73/1000, e não
-  # 0.07299999... A alíquota e os percentuais de repartição já vêm divididos por 100.
-  #
-  # reparticao: { "IRPJ" => 11/200, "CSLL" => 7/200, ... }, na ordem do anexo.
-  # teto_iss: a repartição da nota do ISS (só na 5ª faixa dos Anexos III e IV), ou nil.
   module Tabelas
     PASTA = File.expand_path("../../data/anexos", __dir__)
 
     CAMPOS = %w[anexo nome fonte redacao vigencia conferido_em faixas].freeze
 
-    # Toda tabela do Simples tem 6 faixas de receita bruta em 12 meses.
     QUANTIDADE_DE_FAIXAS = 6
 
-    # Dinheiro e percentual sempre como texto, com ponto e duas casas: "5940.00", "7.30".
     NUMERO = /\A\d+\.\d{2}\z/
 
-    # Impostos de estados e municípios (o IBS existe a partir de 2027): na 6ª faixa eles saem
-    # da 5ª, e acima do sublimite ficam fora do DAS.
     LOCAIS = %w[ICMS ISS IBS].freeze
 
-    # Arquivo de tabela mal preenchido. A mensagem diz o arquivo e o problema.
     class TabelaInvalida < StandardError; end
 
     Faixa = Data.define(:numero, :ate, :aliquota, :deduzir, :reparticao, :teto_iss)
     Anexo = Data.define(:numero, :nome, :fonte, :redacao, :vigencia, :conferido_em, :faixas)
 
-    # Todas as tabelas da pasta, pelo número do anexo: { 1 => Anexo, 2 => Anexo, ... }
     def self.todas(pasta)
-      # O Dir[] já devolve os arquivos em ordem alfabética (anexo-1, anexo-2...).
       Dir[File.join(pasta, "*.yml")].to_h do |arquivo|
         anexo = ler(arquivo)
         [anexo.numero, anexo]
@@ -55,11 +34,9 @@ module SimplesNacional
 
       montar_anexo(dados)
     rescue Psych::DisallowedClass
-      # Data sem aspas no YAML vira um objeto Date, que o safe_load não aceita.
       raise TabelaInvalida, "#{File.basename(arquivo)}: escreva as datas entre aspas, como \"2018-01-01\""
     end
 
-    # Cada conferência devolve a mensagem do problema, ou nil se estiver tudo certo.
     def self.conferir_campos(dados)
       faltando = CAMPOS.select { |campo| dados[campo].to_s.strip.empty? }
       return "falta #{faltando.join(', ')}" if faltando.any?
@@ -84,11 +61,9 @@ module SimplesNacional
       conferir_reparticoes(faixas)
     end
 
-    # Erro de digitação num percentual quase sempre faz a soma sair de 100%.
     def self.conferir_reparticoes(faixas)
       return "a reparticao de cada faixa precisa somar 100.00" unless faixas.all? { |faixa| soma_cem?(faixa) }
 
-      # Na 6ª faixa o ICMS, o ISS e o IBS saem da 5ª (Res. CGSN 140/2018, art. 21, III, b, e IV).
       "a 6ª faixa não pode ter ICMS, ISS nem IBS na reparticao" if faixas.last["reparticao"].keys.intersect?(LOCAIS)
     end
 
@@ -130,7 +105,6 @@ module SimplesNacional
       end
     end
 
-    # { "IRPJ" => "5.50" } → { "IRPJ" => 11/200 }
     def self.percentuais(textos) = textos.transform_values { |texto| Rational(texto) / 100 }
 
     private_class_method :conferir_campos, :datas?, :conferir_faixas, :conferir_reparticoes, :soma_cem?,

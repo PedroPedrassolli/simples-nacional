@@ -2,12 +2,7 @@
 
 require "test_helper"
 
-# Mês a mês: a calculadora soma a janela da RBT12 (LC 123/2006, art. 18, § 1º; Res. CGSN 140/2018,
-# art. 21, II, a; em 2027, os 12 meses antes do mês anterior, redação da Res. CGSN 190/2026), a
-# receita do ano e a folha do Fator R. Valores fictícios.
 describe SimplesNacional::Historico do
-  # Um histórico de março de 2025 a fevereiro de 2026, com receita 40.000 + 1.000 por mês
-  # (março de 2025 = 41.000 ... fevereiro de 2026 = 52.000) e folha de 12.000 por mês.
   let(:meses) do
     (1..12).to_h do |n|
       data = Date.new(2025, 2, 1).next_month(n)
@@ -20,8 +15,6 @@ describe SimplesNacional::Historico do
 
   def erro = assert_raises(SimplesNacional::Entrada::EntradaInvalida) { subject }.message
 
-  # RBT12 = 41.000 + ... + 52.000 = 558.000; receita de 2026 até fevereiro = 51.000 + 52.000 = 103.000;
-  # folha = 144.000. Fator R = 144.000 ÷ 558.000 = 25,8% → Anexo V.
   it "soma a RBT12, a receita do ano e a folha" do
     dados = subject.dados
     assert_equal [55_800_000, 10_300_000, 14_400_000],
@@ -42,7 +35,6 @@ describe SimplesNacional::Historico do
   end
 
   describe "em 2027" do
-    # A RBT12 de março de 2027 vai de fevereiro de 2026 a janeiro de 2027 (pula fevereiro de 2027).
     let(:meses) do
       (0..12).to_h { |n| [Date.new(2026, 2, 1).next_month(n).strftime("%Y-%m"), { receita: 1_000_000 * (n + 1) }] }
     end
@@ -51,19 +43,16 @@ describe SimplesNacional::Historico do
     it "pula o mês anterior na RBT12 e usa ele na receita do ano" do
       janela = subject.dados.historico
       assert_equal [Date.new(2026, 2, 1), Date.new(2027, 1, 1)], [janela.first, janela.last]
-      # 10.000 + ... + 120.000 = 780.000; receita do ano = janeiro (120.000) + fevereiro (130.000).
       assert_equal [78_000_000, 25_000_000], [subject.dados.interno.informada, subject.dados.receita_ano]
       assert_includes subject.passos.find { |item| item.titulo == "Mês a mês" }.texto, "12 meses antes do mês anterior"
     end
   end
 
   describe "com início de atividade" do
-    # Início em janeiro de 2026: a janela começa no início (janeiro e fevereiro).
     let(:meses) { { "2026-01" => { receita: 2_000_000 }, "2026-02" => { receita: 4_000_000 } } }
     let(:entrada) { { periodo: "2026-03", inicio: "2026-01", anexo: 1, receita_mes: 3_000_000, historico: meses } }
 
     it "soma só desde o início e anualiza" do
-      # 60.000 ÷ 2 × 12 = 360.000.
       assert_equal [6_000_000, 36_000_000], [subject.dados.interno.informada, subject.dados.interno.anualizada]
     end
   end

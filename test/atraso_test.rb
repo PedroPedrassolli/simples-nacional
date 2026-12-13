@@ -2,8 +2,6 @@
 
 require "test_helper"
 
-# Multa e juros do DAS pago em atraso (Lei 9.430/1996, art. 61; Res. CGSN 140/2018, art. 40).
-# Selic de data/selic.yml: maio de 2026 1,07% e junho 1,12%.
 describe SimplesNacional::Atraso do
   let(:periodo) { Date.new(2026, 3, 1) }
   let(:pagamento) { Date.new(2026, 7, 15) }
@@ -26,10 +24,6 @@ describe SimplesNacional::Atraso do
       assert_equal Date.new(2026, 11, 23), vencimento("2026-10")
     end
 
-    # Carnaval (segunda e terça), Sexta-Feira Santa e Corpus Christi, a partir da Páscoa
-    # (algoritmo de Meeus/Jones/Butcher), de 2026 a 2029. É uma conta de referência, copiada do
-    # algoritmo como ele é publicado: quebrar em partes só para o RuboCop a deixaria mais difícil
-    # de conferir.
     def moveis(ano) # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
       a = ano % 19
       b, c = ano.divmod(100)
@@ -48,7 +42,7 @@ describe SimplesNacional::Atraso do
       feriados = (2026..2029).flat_map { |ano| moveis(ano) }
       meses = (2026..2028).flat_map { |ano| (1..12).map { |numero| format("%<ano>d-%<mes>02d", ano:, mes: numero) } }
       assert_empty(meses.map { |mes| vencimento(mes) } & feriados)
-      assert_includes moveis(2026), Date.new(2026, 4, 3) # a Sexta-Feira Santa de 2026, para conferir a conta
+      assert_includes moveis(2026), Date.new(2026, 4, 3)
     end
   end
 
@@ -123,12 +117,12 @@ describe SimplesNacional::Atraso do
   describe ".yaml_da_serie" do
     let(:json) { '[{"data":"01/01/2026","valor":"1.16"},{"data":"01/02/2026","valor":"1.00"}]' }
 
-    it "monta o data/selic.yml com o cabeçalho, a data e os meses" do
+    it "monta o data/selic.yml com a fonte, a data e os meses" do
       yaml = SimplesNacional::Atraso.yaml_da_serie(json, "2026-12-05")
       dados = YAML.safe_load(yaml)
       assert_equal({ "2026-01" => "1.16", "2026-02" => "1.00" }, dados["meses"])
       assert_equal "2026-12-05", dados["conferido_em"]
-      assert yaml.start_with?("# Taxa Selic acumulada no mês")
+      assert yaml.start_with?("fonte: https://api.bcb.gov.br/dados/serie/bcdata.sgs.4390/")
     end
 
     it "recusa uma série que não é mensal" do
@@ -138,7 +132,6 @@ describe SimplesNacional::Atraso do
     end
   end
 
-  # Revenda de R$ 10.000,00 na 1ª faixa do Anexo I (4%): DAS de R$ 400,00.
   describe "no passo a passo" do
     def passo(periodo, pagamento)
       resultado = SimplesNacional.calcular(periodo:, rbt12: 10_000_000, pagamento:,
@@ -148,7 +141,7 @@ describe SimplesNacional::Atraso do
 
     it "mostra a multa limitada, a Selic de dois meses e o total" do
       resultado, texto = passo("2026-03", "2026-07-15")
-      assert_equal 49_276, resultado.atraso.total # 400,00 + 80,00 de multa + 3,19% de juros (12,76)
+      assert_equal 49_276, resultado.atraso.total
       assert_match(/Multa de mora: 0,33% × 86 = 20,00%, limitada a 20%, ou R\$ 80,00/, texto)
       assert_match(/Selic de maio de 2026 a junho de 2026 \(2,19%\) e 1% do mês do pagamento = 3,19%/, texto)
       assert_match(/Total a pagar: R\$ 400,00 \+ R\$ 80,00 \+ R\$ 12,76 = R\$ 492,76/, texto)

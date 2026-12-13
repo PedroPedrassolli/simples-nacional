@@ -1,26 +1,12 @@
 # frozen_string_literal: true
 
 module SimplesNacional
-  # Receitas e folhas mês a mês. Em vez de somar a RBT12 na mão, a pessoa digita cada mês
-  # anterior e a calculadora soma a janela certa, como o PGDAS-D faz com as declarações
-  # já entregues:
-  #   - RBT12: os 12 meses antes do mês de apuração (2026) ou os 12 meses antes do mês
-  #     anterior (2027 e 2028), contando só desde o início das atividades;
-  #   - receita do ano: de janeiro (ou do início) até o mês anterior, para o sublimite e o
-  #     limite (a de exportação também, para o limite extra dela);
-  #   - folha: a mesma janela da RBT12, para o Fator R.
-  # LC 123/2006, art. 18, § 1º; Res. CGSN 140/2018, arts. 21, II, a, e 26 (e a redação da Res. CGSN 190/2026).
   module Historico
-    # Um mês do histórico, em centavos. exportacao e folha podem ser zero.
     Mes = Data.define(:receita, :exportacao, :folha)
 
-    # Somas para a conta, nos mesmos campos que a pessoa informaria à mão.
-    # meses: a janela da RBT12 (lista de Date), para o passo a passo.
     Totais = Data.define(:rbt12, :rbt12_exportacao, :folha12, :receita_ano, :receita_mes_anterior,
                          :receita_ano_exportacao, :meses)
 
-    # O mês a mês substitui os totais: informar os dois deixaria a dúvida de qual vale.
-    # Devolve [os totais no formato dos campos à mão, a janela da RBT12].
     def self.de_entrada(historico, valores, periodo, regras, inicio)
       if valores.values.any?
         raise Entrada::EntradaInvalida, "Use o mês a mês ou os totais (RBT12, folha, receita do ano), não os dois."
@@ -30,7 +16,6 @@ module SimplesNacional
       [totais.to_h.except(:meses), totais.meses]
     end
 
-    # historico: { Date (1º dia do mês) => Mes }. Levanta EntradaInvalida se faltar um mês.
     def self.totais(historico, periodo, regras, inicio)
       janela = janela(periodo, regras, inicio)
       do_ano = do_ano(periodo, inicio)
@@ -41,7 +26,6 @@ module SimplesNacional
                  receita_ano_exportacao: soma(historico, do_ano, :exportacao), meses: janela)
     end
 
-    # { "2025-03" => { receita: 1_000, exportacao: 0, folha: 500 } } → { Date => Mes }
     def self.meses(historico, periodo)
       raise Entrada::EntradaInvalida, "O mês a mês precisa ser uma lista de meses." unless historico.is_a?(Hash)
       raise Entrada::EntradaInvalida, "Informe no máximo 24 meses no mês a mês." if historico.size > 24
@@ -62,19 +46,16 @@ module SimplesNacional
       Mes.new(**campos)
     end
 
-    # Os meses da RBT12, do mais antigo ao mais novo, sem os anteriores ao início.
     def self.janela(periodo, regras, inicio)
       ultimo = periodo.prev_month(regras.rbt12_sem_o_mes_anterior ? 2 : 1)
       meses_entre([ultimo.prev_month(11), inicio].compact.max, ultimo)
     end
 
-    # De janeiro (ou do início) até o mês anterior ao de apuração.
     def self.do_ano(periodo, inicio)
       meses_entre([periodo.prev_month(periodo.month - 1), inicio].compact.max,
                   periodo.prev_month)
     end
 
-    # Lista de meses (Date) do primeiro ao último, inclusive; vazia se o primeiro vem depois.
     def self.meses_entre(primeiro, ultimo)
       meses = []
       while primeiro <= ultimo

@@ -4,8 +4,6 @@ require "test_helper"
 
 CNPJ_API = carregar_api("cnpj")
 
-# Nenhum teste chama a internet: a consulta da br_validators usa um cliente falso, que
-# devolve [status, corpo] como a BrasilAPI. CNPJs e empresas fictícios.
 describe "api/cnpj.rb" do
   let(:cnpj) { "11.222.333/0001-81" }
   let(:brasilapi) do
@@ -21,7 +19,6 @@ describe "api/cnpj.rb" do
   let(:request) { Struct.new(:query).new({ "cnpj" => cnpj }) }
   let(:response) { Class.new(Hash) { attr_accessor :status, :body }.new }
 
-  # O cliente falso responde na hora da chamada, com o status e os dados do teste.
   before do
     teste = self
     BrValidators::Consulta.cliente = Object.new.tap do |falso|
@@ -34,7 +31,6 @@ describe "api/cnpj.rb" do
     [status_da_brasilapi, JSON.generate(brasilapi)]
   end
 
-  # Volta para o cliente de verdade, para não afetar outros testes.
   after { BrValidators::Consulta.cliente = nil }
 
   subject do
@@ -48,7 +44,6 @@ describe "api/cnpj.rb" do
                   subject.dig("simples", "desde")]
   end
 
-  # Os testes da página (web/e2e) simulam esta API com web/e2e/fixtures/cnpj.json.
   it "devolve o mesmo que a fixture dos testes da página" do
     guardado = JSON.parse(File.read(File.expand_path("../web/e2e/fixtures/cnpj.json", __dir__), encoding: "UTF-8"))
     assert_equal guardado, subject

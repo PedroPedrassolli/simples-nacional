@@ -1,19 +1,7 @@
-# Atualiza a Selic dos juros de mora (data/selic.yml) uma vez por mês.
-#
-# O Banco Central publica a Selic acumulada de cada mês (série 4390) no começo do mês
-# seguinte. Este workflow baixa a série de 2026 em diante, regrava o data/selic.yml
-# (SimplesNacional::Atraso.yaml_da_serie confere o formato de cada linha), roda os testes e,
-# se algo mudou, faz o commit direto na main. O commit novo publica a API na Vercel (o
-# data/ vai para o ar); são 12 deploys por ano.
-#
-# Custo: repositório público, minutos sem limite; mesmo assim, cerca de 2 min por mês.
-# Se o Banco Central ainda não publicou o mês, nada muda e o próximo mês recupera.
 name: Selic
 
 on:
   schedule:
-    # Dia 3 de cada mês, 07:23 em Brasília (10:23 UTC). Os agendamentos do GitHub podem
-    # atrasar algumas horas; não faz diferença aqui.
     - cron: "23 10 3 * *"
   workflow_dispatch:
 
@@ -30,15 +18,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      # Com as credenciais do GITHUB_TOKEN, para o push no fim.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ruby/setup-ruby@dded702b094698505298fa97dd589e6cd7f0db38 # v1.347.0
         with:
           bundler-cache: true
 
-      # A API do Banco Central pede o intervalo de datas (dd/mm/aaaa). --fail faz o job parar
-      # se ela responder com erro, em vez de gravar a página de erro.
       - name: Baixar a série 4390 do Banco Central
         run: |
           hoje=$(date -u +%d/%m/%Y)
@@ -53,13 +38,9 @@ jobs:
           '
           git diff --stat data/selic.yml
 
-      # Os testes conferem as contas de multa e juros com as taxas novas antes do commit.
       - name: Testes
         run: bundle exec rake test
 
-      # Só faz o commit quando algum mês mudou ou entrou (a data da conferência sozinha não
-      # justifica um deploy). O commit do GITHUB_TOKEN não dispara a CI de novo: os testes
-      # acima já rodaram com o arquivo novo.
       - name: Commit na main
         run: |
           if git diff --quiet -I '^conferido_em:' data/selic.yml; then

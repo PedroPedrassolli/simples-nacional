@@ -4,7 +4,6 @@ import { MEI_VAZIO, VAZIO } from "./formulario.js";
 import { ATIVIDADES_DO_MEI, conferirMei, iniciosDoMei, linhasDaMemoriaDoMei } from "./mei.js";
 import fs from "node:fs";
 
-// Um MEI preenchido, com o que cada teste mudar por cima.
 function formulario(mei = {}, mudancas = {}) {
   return {
     ...VAZIO,

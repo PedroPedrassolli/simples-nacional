@@ -15,13 +15,17 @@ PR de fork não é mesclado sozinho: precisa de revisão.
 
 ## Regras do código
 
-- Código simples, que um dev júnior entenda. Comentários em português explicando o porquê.
+- Código simples, que um dev júnior entenda, e **sem comentários**
+  ([ADR 0001](docs/adr/0001-sem-comentarios.md)): o porquê fica no nome, no teste, em
+  [`docs/regras-por-arquivo.md`](docs/regras-por-arquivo.md) (regra fiscal) e em
+  [`docs/cuidados-no-codigo.md`](docs/cuidados-no-codigo.md) (página, testes e automações).
 - Sem abstração "para o futuro": só o que o card pede.
 - A regra fica em `lib/`, em Ruby puro e sem dependências. A página não recalcula nada:
   mostra o que a API devolve.
-- **Toda regra fiscal vem da fonte oficial**, com o link e a data da conferência no
-  código ou no YAML (Lei Complementar 123/2006 no Planalto, Portal do Simples Nacional,
-  Receita Federal). Nada de número de memória ou de blog.
+- **Toda regra fiscal vem da fonte oficial**, com o link e a data da conferência nos campos do
+  YAML (`fonte`, `conferido_em`) ou em `docs/regras-por-arquivo.md` (Lei Complementar 123/2006
+  no Planalto, Portal do Simples Nacional, Receita Federal). Nada de número de memória ou de
+  blog.
 - Valores em dinheiro e percentuais sem `Float` (use `Rational` ou centavos inteiros),
   para a conta não errar no arredondamento.
 - Dados de exemplo sempre fictícios.

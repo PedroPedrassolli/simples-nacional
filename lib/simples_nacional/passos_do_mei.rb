@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 module SimplesNacional
-  # A conta do DAS do MEI explicada, com a base legal (ver Mei).
   module PassosDoMei
     Passo = Passos::Passo
 
@@ -23,7 +22,6 @@ module SimplesNacional
                        "#{Formato.reais_exatos(resultado.tributos.first.valor)}.")
     end
 
-    # ICMS e ISS (e, de 2027 em diante, CBS e IBS) em valores fixos.
     def self.fixos(resultado)
       outros = resultado.tributos.drop(1)
       return [] if outros.empty?

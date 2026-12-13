@@ -2,10 +2,6 @@
 
 require "test_helper"
 
-# O limite extra da exportação (LC 123/2006, art. 3º, §§ 14 e 15; Res. CGSN 140/2018, art. 24,
-# § 8º). R$ 200.000,00 de exportação em outubro, com RBT12 de exportação de R$ 4.700.000,00.
-# Contas feitas à parte, com frações: sem limite, 7,18809% (6ª faixa do Anexo I sem Cofins,
-# PIS/Pasep e locais); metade acima do limite, pela 6ª faixa com R$ 4.800.000,00.
 describe SimplesNacional::LimiteDaExportacao do
   let(:periodo) { "2026-10" }
   let(:extras) { {} }
@@ -93,7 +89,6 @@ describe SimplesNacional::LimiteDaExportacao do
       assert_equal 0, situacao.receita_ano
     end
 
-    # Início em julho: limite de R$ 2.400.000,00; desde o início, R$ 2.500.000,00 de exportação.
     it "usa a receita desde o início e o limite proporcional em 2026" do
       resultado = SimplesNacional.calcular(periodo: "2026-10", inicio: "2026-07", rbt12: 100_000,
                                            rbt12_exportacao: 230_000_000, atividades: [exportacao(20_000_000)])

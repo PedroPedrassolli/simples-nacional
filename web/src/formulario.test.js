@@ -11,7 +11,6 @@ import {
   VAZIO,
 } from "./formulario.js";
 
-// Um formulário preenchido, com o que cada teste mudar por cima.
 function formulario(mudancas = {}) {
   return {
     ...VAZIO,
@@ -45,7 +44,6 @@ test("junta várias receitas com as situações marcadas", () => {
 });
 
 test("ignora a situação que não vale para o tipo ou para o ano", () => {
-  // Trocou o tipo depois de marcar; o IPI mantido só existe a partir de 2027.
   const receitas = [
     { ...novaReceita(1, "servicos_3", "1"), opcoes: ["st_icms"] },
     { ...novaReceita(2, "industria", "1"), opcoes: ["ipi_mantido"] },
@@ -105,7 +103,6 @@ test("a partir de 2027, pede a receita do mês anterior e manda a opção do IBS
   assert.deepEqual(conferir(valores).erros, { receita_mes_anterior: "Preencha este campo." });
   const { parametros } = conferir({ ...valores, receita_mes_anterior: "45.000" });
   assert.deepEqual([parametros.receita_mes_anterior, parametros.ibs_cbs_fora], ["45000.00", "1"]);
-  // Em 2026 a opção não existe, mesmo marcada.
   assert.equal(conferir(formulario({ ibs_cbs_fora: true })).parametros.ibs_cbs_fora, undefined);
 });
 
@@ -117,7 +114,6 @@ test("manda os campos do sublimite só quando preenchidos", () => {
   assert.deepEqual(conferir({ ...base, receita_ano_anterior: "abc" }).erros, {
     receita_ano_anterior: "Use só números, como 500.000,00.",
   });
-  // Em janeiro a receita do ano não vai, mesmo preenchida.
   assert.equal(
     conferir({ ...base, periodo: "2026-01", receita_ano: "1" }).parametros.receita_ano,
     undefined,
@@ -143,7 +139,6 @@ test("no mês a mês, manda um parâmetro por mês com a exportação e a folha"
 test("no mês a mês, aponta o valor em formato errado", () => {
   const meses = { "2026-02": { receita: "abc", folha: "x" } };
   const valores = formulario({ modo: "meses", inicio: "2026-02", meses });
-  // A folha não aparece sem Fator R: não confere.
   assert.deepEqual(conferir(valores).erros, {
     "meses.2026-02.receita": "Use só números, como 500.000,00.",
   });
@@ -300,7 +295,6 @@ test("manda os valores fixos, a exportação do ano e a data do pagamento", () =
     ],
     ["4700000.00", "108.00", undefined, "2026-12-01"],
   );
-  // Sem exportação, o campo não aparece e não vai.
   const semExportacao = conferir(formulario({ periodo: "2026-10", receita_ano_exportacao: "1" }));
   assert.equal(semExportacao.parametros.receita_ano_exportacao, undefined);
 });

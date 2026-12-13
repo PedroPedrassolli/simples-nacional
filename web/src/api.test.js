@@ -2,9 +2,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { calcular, consultarCnpj } from "./api.js";
 
-// Simula uma função que nunca responde: o fetch só termina quando o sinal de tempo
-// limite dispara. O AbortSignal.timeout de verdade levaria 15 s; aqui ele já vem
-// disparado, e o teste confere que a página pediu 15 s.
 function semResposta(t) {
   const pedidos = [];
   t.mock.method(AbortSignal, "timeout", (ms) => {

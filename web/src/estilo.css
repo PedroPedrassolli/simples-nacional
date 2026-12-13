@@ -1,7 +1,3 @@
-/* Fontes Geist (licença OFL em public/fontes/OFL.txt), só os caracteres latinos, que
-   cobrem o português e os símbolos da conta (§, º, ×, ÷, −). Os arquivos são os do pacote
-   @fontsource-variable. font-display: optional + o preload do index.html: a fonte chega
-   antes da primeira pintura e o texto não muda de tamanho depois (sem deslocamento). */
 @font-face {
   font-family: "Geist Variable";
   font-style: normal;
@@ -24,11 +20,6 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* Visual no padrão do portfólio (pedrassolli.vercel.app, frontend/src/styles/tokens.css):
-   tema escuro por padrão, com o roxo do Dracula e um toque de rubi; o claro reaproveita os
-   mesmos nomes. O tema vem do atributo data-theme do <html> (public/theme.js e o botão).
-   Os pares de texto e fundo passam no contraste AA (o axe confere nos testes); as bordas
-   de campo (--campo-borda) têm pelo menos 3:1 com o fundo. */
 :root,
 :root[data-theme="dark"] {
   --font-sans: "Geist Variable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -72,7 +63,6 @@
   --button-primary-hover: #ffffff;
 
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 20px 40px -24px rgba(0, 0, 0, 0.6);
-  /* Seta das listas de opções (SVG em data:, permitido pela CSP em img-src). */
   --seta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a3a3b8' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
   color-scheme: dark;
@@ -114,8 +104,6 @@
   color-scheme: light;
 }
 
-/* Base, igual ao global.css do portfólio */
-
 *,
 *::before,
 *::after {
@@ -124,7 +112,6 @@
 
 html {
   scroll-behavior: smooth;
-  /* O cabeçalho fixo não cobre o título ao ir para uma parte da página pelo menu. */
   scroll-padding-top: calc(var(--header-height) + 1rem);
   -webkit-text-size-adjust: 100%;
 }
@@ -141,8 +128,6 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Fundo: grade fina que some em direção às bordas e um brilho roxo/rosa no topo.
-   Só gradientes (sem imagens nem blur), leve de desenhar. */
 body::before {
   content: "";
   position: fixed;
@@ -189,7 +174,6 @@ a:hover {
   text-underline-offset: 0.2em;
 }
 
-/* Link no meio de um texto: sublinhado sempre, para não depender só da cor (o axe cobra). */
 p a,
 li a {
   text-decoration: underline;
@@ -202,7 +186,6 @@ li a {
   border-radius: 6px;
 }
 
-/* O <main> recebe foco pelo link "Pular para o conteúdo"; não precisa de contorno. */
 main:focus {
   outline: none;
 }
@@ -227,8 +210,6 @@ main:focus {
 .pular:focus {
   top: 0.75rem;
 }
-
-/* Cabeçalho fixo, com fundo translúcido e desfoque (como o do portfólio depois de rolar). */
 
 .cabecalho {
   position: sticky;
@@ -279,7 +260,6 @@ main:focus {
   font-weight: 700;
 }
 
-/* Em telas bem estreitas sobra só a marca "pp" (o nome continua para o leitor de tela). */
 @media (max-width: 420px) {
   .marca-nome {
     position: absolute;
@@ -291,7 +271,6 @@ main:focus {
   }
 }
 
-/* Menu em pílula, centralizado; só no computador (no celular a página é uma coluna). */
 .menu {
   display: none;
 }
@@ -359,8 +338,6 @@ main:focus {
   text-decoration: none;
 }
 
-/* Abertura (hero) */
-
 .hero {
   max-width: var(--page-width);
   margin-inline: auto;
@@ -424,8 +401,6 @@ h1 {
   margin-top: 1.75rem;
 }
 
-/* Seções, como as do portfólio */
-
 .secao {
   max-width: var(--page-width);
   margin-inline: auto;
@@ -453,8 +428,6 @@ h1 {
   color: var(--color-muted);
   font-size: 1.0625rem;
 }
-
-/* Botões em pílula (Button.module.css do portfólio) */
 
 .botao {
   display: inline-flex;
@@ -518,11 +491,6 @@ h1 {
   cursor: progress;
 }
 
-/* Grade da calculadora. No celular, uma coluna na ordem do HTML: formulário, resultado,
-   passo a passo e consulta de CNPJ. A partir de 64rem (1024 px), formulário à esquerda e
-   resultado à direita; passo a passo e consulta embaixo, em largura total: abrir uma parte
-   não estica só uma das colunas. minmax(0, 1fr): conteúdo largo quebra em vez de alargar
-   a página. */
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -548,7 +516,6 @@ h1 {
   }
 
   .lateral {
-    /* Estica até a altura do formulário, para a guia vazia acompanhar a rolagem. */
     align-self: stretch;
   }
 
@@ -557,13 +524,11 @@ h1 {
     grid-column: 1 / -1;
   }
 
-  /* .cartao.como: mais específico que o position: relative do .cartao, que vem depois. */
   .cartao.como {
     position: sticky;
     top: calc(var(--header-height) + 1.25rem);
   }
 
-  /* Consulta aberta: o campo à esquerda e os dados da empresa à direita. */
   .cnpj .revelar-corpo {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 2.5rem;
@@ -581,8 +546,6 @@ h1 {
   }
 }
 
-/* Cartões, como os do portfólio: fundo translúcido, borda fina e a borda em degradê da
-   marca quando algo dentro dele recebe foco. */
 .cartao {
   --respiro: 1.25rem;
   position: relative;
@@ -628,8 +591,6 @@ h1 {
   }
 }
 
-/* Partes que abrem e fecham (sublimite, consulta de CNPJ, passo a passo): o mesmo
-   desenho em todas. O título ocupa a linha toda, que é clicável, com a seta à direita. */
 .revelar {
   padding: 0;
 }
@@ -696,7 +657,6 @@ h1 {
   padding: var(--respiro, 1rem);
 }
 
-/* Etiqueta "opcional", como as tags do portfólio. */
 .selo {
   margin-left: 0.5rem;
   padding: 0.0625rem 0.5rem;
@@ -710,15 +670,11 @@ h1 {
   white-space: nowrap;
 }
 
-/* Formulário */
-
 .formulario {
   display: grid;
   gap: 2rem;
 }
 
-/* min-width: 0 porque o fieldset, por padrão, não encolhe menos que o conteúdo. A linha
-   fica na legenda: borda no fieldset passaria por cima dela. */
 .etapa {
   display: grid;
   gap: 1.125rem;
@@ -746,7 +702,6 @@ h1 {
   font-weight: 600;
 }
 
-/* Mês e ano de apuração: duas listas lado a lado, o mês mais largo. */
 .mes-e-ano {
   min-width: 0;
   margin: 0;
@@ -765,14 +720,12 @@ h1 {
   max-width: 26rem;
 }
 
-/* Data do pagamento: o mesmo tamanho dos outros campos (o calendário segue o tema). */
 input.data {
   margin-top: 0.25rem;
   max-width: 16rem;
   min-height: 2.875rem;
 }
 
-/* Nomes que não podem quebrar no hífen, como "PGDAS-D". */
 .sem-quebra {
   white-space: nowrap;
 }
@@ -820,7 +773,6 @@ select {
   border-width: 2px;
 }
 
-/* Campo em reais: o "R$" fica dentro da caixa, e o contorno de foco vai na caixa inteira. */
 .reais {
   display: flex;
   align-items: center;
@@ -843,7 +795,6 @@ select {
   border: 0;
 }
 
-/* No percentual o "%" vem depois do número: o espaço fica do lado de dentro da borda. */
 .reais.percentual input {
   padding-left: 0.875rem;
   padding-right: 0.25rem;
@@ -878,7 +829,6 @@ select {
   margin: 0;
 }
 
-/* Campos do sublimite: uma parte que abre dentro do formulário. */
 .opcional {
   --respiro: 1rem;
   background: var(--color-surface);
@@ -901,14 +851,12 @@ select {
   min-width: 10rem;
 }
 
-/* No celular, o "Calcular" ocupa a linha toda. */
 @media (max-width: 30rem) {
   .acoes [type="submit"] {
     flex: 1 1 100%;
   }
 }
 
-/* Guia vazia, antes do primeiro cálculo: contorno tracejado, como um papel em branco. */
 .como {
   border-style: dashed;
   border-color: var(--color-border-strong);
@@ -962,14 +910,10 @@ select {
   }
 }
 
-/* Resultado com cara de guia: o valor em cima, um picote (linha tracejada com dois
-   recortes nas bordas) e, embaixo, o resumo e a divisão. overflow: hidden corta a metade
-   dos recortes que ficaria para fora do cartão. */
 .guia {
   overflow: hidden;
 }
 
-/* Faixa da marca no alto da guia. */
 .guia::before {
   content: "";
   position: absolute;
@@ -991,7 +935,6 @@ select {
   font-weight: 500;
 }
 
-/* O número grande em degradê, como os números do portfólio. */
 .das-valor {
   width: fit-content;
   max-width: 100%;
@@ -1044,13 +987,11 @@ select {
   right: -0.75rem;
 }
 
-/* Campos mudaram depois do cálculo: o valor fica apagado e aparece a nota. */
 .desatualizado .das-valor {
   background: none;
   color: var(--color-muted);
 }
 
-/* Resumo em linhas de rótulo e valor, como numa guia (também na consulta de CNPJ). */
 .resumo {
   margin: 0 0 1.5rem;
 }
@@ -1090,7 +1031,6 @@ select {
   margin: 0 0 0.5rem;
   border-collapse: collapse;
   font-size: 0.9375rem;
-  /* Números com a mesma largura: os valores ficam alinhados na coluna. */
   font-variant-numeric: tabular-nums;
 }
 
@@ -1108,7 +1048,6 @@ select {
   vertical-align: top;
 }
 
-/* Valores em reais não quebram entre o "R$" e o número. */
 .tabela td {
   white-space: nowrap;
 }
@@ -1170,9 +1109,6 @@ select {
   font-size: 0.8125rem;
 }
 
-/* Conta passo a passo: linha do tempo numerada (é uma sequência). No celular, número à
-   esquerda e o texto embaixo do título; a partir de 56rem, título e base legal numa coluna
-   e a conta em outra, com no máximo ~70 caracteres por linha. */
 .linha-do-tempo {
   display: grid;
   margin: 0;
@@ -1206,7 +1142,6 @@ select {
   font-weight: 700;
 }
 
-/* A linha que liga um número ao próximo. */
 .linha-do-tempo li::after {
   content: "";
   position: absolute;
@@ -1245,7 +1180,6 @@ select {
   max-width: 70ch;
   margin: 0.5rem 0 0;
   color: var(--color-muted);
-  /* Contas longas (com valores em reais) quebram em vez de passar da tela. */
   overflow-wrap: anywhere;
 }
 
@@ -1271,7 +1205,6 @@ select {
   padding-top: 1.75rem;
 }
 
-/* Cada parte da conta (meses anteriores, cada receita, sublimite, fora do DAS, total). */
 .grupo-de-passos h3 {
   margin: 0 0 1rem;
   color: var(--color-accent);
@@ -1281,8 +1214,6 @@ select {
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-
-/* Consulta de CNPJ (opcional) */
 
 .cnpj form {
   margin: 0;
@@ -1312,8 +1243,6 @@ select {
 .empresa .resumo {
   margin-bottom: 0.75rem;
 }
-
-/* "Antes de usar" */
 
 .aviso {
   padding: 1.5rem 1.75rem;
@@ -1352,8 +1281,6 @@ select {
   }
 }
 
-/* Apoio: texto só para o leitor de tela (o rótulo de cada mês na tabela, "a receita 2" no
-   botão Remover). */
 .so-leitor {
   position: absolute;
   width: 1px;
@@ -1376,9 +1303,6 @@ select {
   margin: -0.5rem 0 0;
 }
 
-/* Campos lado a lado quando cabem (alíquotas, créditos, RAT e FAP). Cada campo usa as linhas
-   da grade (subgrid): o rótulo, a caixa e o erro ficam alinhados com os do vizinho, mesmo
-   quando um rótulo quebra em duas linhas. */
 .grade {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
@@ -1397,7 +1321,6 @@ select {
   align-self: end;
 }
 
-/* Um grupo de campos de fora do DAS (ISS e ICMS, ICMS-ST, DIFAL...), com a legenda em cima. */
 .grupo-fora {
   display: grid;
   gap: 0.5rem;
@@ -1407,8 +1330,6 @@ select {
   border: 0;
 }
 
-/* Um respiro maior separa um tributo do outro. Sem borda: a legenda do fieldset fica em cima
-   da borda e cortaria a linha. */
 .grupo-fora + .grupo-fora {
   margin-top: 1.25rem;
 }
@@ -1423,7 +1344,6 @@ select {
   font-size: 0.875rem;
 }
 
-/* Botão com cara de link (Remover), para não competir com o Calcular. */
 .botao-texto {
   padding: 0.25rem 0;
   background: none;
@@ -1441,8 +1361,6 @@ select {
   color: var(--color-text);
 }
 
-/* Caixas de marcar (situações especiais, IBS e CBS fora do DAS): a caixa à esquerda, o
-   texto e a dica à direita. O input global tem largura 100%: aqui volta ao tamanho normal. */
 .caixa {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -1469,14 +1387,12 @@ select {
   margin: 0.125rem 0 0;
 }
 
-/* O que aparece embaixo da caixa marcada (o percentual da redução). */
 .caixa-extra {
   grid-column: 2;
   max-width: 12rem;
   margin-top: 0.5rem;
 }
 
-/* Receitas do mês: uma linha (cartão) por atividade. Com uma só, sem cartão. */
 .receitas {
   display: grid;
   gap: 1rem;
@@ -1529,7 +1445,6 @@ select {
   font-variant-numeric: tabular-nums;
 }
 
-/* Situações especiais: menor e com borda tracejada, para ler como detalhe da receita. */
 .mini {
   --respiro: 0.75rem;
   border: 1px dashed var(--color-border-strong);
@@ -1540,9 +1455,6 @@ select {
   font-size: 0.9375rem;
 }
 
-/* "Simples Nacional" ou "MEI", "Somados" ou "Mês a mês": botões de rádio com cara de chave
-   de dois lados. O rádio fica por cima do texto, invisível, e continua recebendo o clique e o
-   teclado. */
 .alternar {
   display: flex;
   width: 100%;
@@ -1555,8 +1467,6 @@ select {
   border-radius: 999px;
 }
 
-/* Cada lado cresce a partir do tamanho do texto, sem quebrar a linha: "Simples Nacional"
-   cabe ao lado de "MEI" mesmo num celular de 320 px. */
 .alternar label {
   position: relative;
   flex: 1 1 auto;
@@ -1590,8 +1500,6 @@ select {
   outline-offset: 2px;
 }
 
-/* Mês a mês: o mês numa coluna estreita e um campo por coluna (receita, exportação, folha).
-   As classes colunas-N dizem quantas colunas (a CSP não deixa usar style inline). */
 .meses {
   --colunas: 1;
   display: grid;
@@ -1646,7 +1554,6 @@ select {
   padding: 0.5rem 0.5rem 0.5rem 0.375rem;
 }
 
-/* No celular, com mais de uma coluna, o mês vai para uma linha só dele. */
 @media (max-width: 30rem) {
   .colunas-2 .mes,
   .colunas-3 .mes,
@@ -1665,7 +1572,6 @@ select {
     display: none;
   }
 
-  /* O cabeçalho já diz que são valores: sem o "R$", o número cabe na coluna estreita. */
   .colunas-2 .reais span,
   .colunas-3 .reais span {
     display: none;
@@ -1702,7 +1608,6 @@ select {
   white-space: nowrap;
 }
 
-/* Resultado: as receitas (com o detalhe embaixo do nome) e o que fica fora do DAS. */
 .detalhe {
   display: block;
   color: var(--color-muted);
@@ -1725,7 +1630,6 @@ select {
   list-style: none;
 }
 
-/* O nome à esquerda e o valor à direita; o detalhe na linha de baixo, na largura toda. */
 .receitas-resultado li {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -1748,7 +1652,6 @@ select {
   grid-column: 1 / -1;
 }
 
-/* Pagamento em atraso: o DAS, a multa, os juros e o total. */
 .atraso {
   margin-top: 1.5rem;
   padding-top: 1.25rem;
@@ -1857,7 +1760,6 @@ select {
   margin-top: 1.5rem;
 }
 
-/* A memória de cálculo só existe na impressão (e no PDF que o navegador salva). */
 .memoria {
   display: none;
 }
@@ -1973,7 +1875,6 @@ select {
   }
 }
 
-/* Rodapé, como o do portfólio: linha em cima, lema à esquerda e créditos à direita. */
 .rodape {
   display: flex;
   flex-wrap: wrap;
@@ -1999,14 +1900,12 @@ select {
   font-size: 0.8125rem;
 }
 
-/* Sublinhado: no meio do texto, o link não pode depender só da cor. */
 .rodape-meta a {
   color: var(--color-muted);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 
-/* Respeita quem pediu ao sistema para reduzir animações. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

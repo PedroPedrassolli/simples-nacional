@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { dicaDoTipo, marcarOpcao, opcao, opcoesDoTipo, REDUCOES, TIPOS } from "./atividades.js";
 
-// Os códigos do formulário precisam ser os mesmos da API (lib/simples_nacional/atividades.rb).
 const RUBY = fs.readFileSync(
   new URL("../../lib/simples_nacional/atividades.rb", import.meta.url),
   "utf8",
@@ -11,7 +10,6 @@ const RUBY = fs.readFileSync(
 
 test("usa os mesmos tipos de receita da API", () => {
   const daApi = [...RUBY.matchAll(/tipo\("(\w+)"/g)].map((achado) => achado[1]);
-  // A ordem pode mudar (no formulário, o Fator R vem perto do Anexo III).
   assert.deepEqual(TIPOS.map((tipo) => tipo.valor).toSorted(), daApi.toSorted());
 });
 
@@ -56,7 +54,6 @@ test("isenção e redução do mesmo imposto não ficam marcadas juntas", () => 
   assert.deepEqual(marcarOpcao(["isencao_icms", "exportacao"], "isencao_icms", false), [
     "exportacao",
   ]);
-  // Imposto diferente: as duas ficam.
   assert.deepEqual(marcarOpcao(["isencao_icms"], "reducao_iss", true), [
     "isencao_icms",
     "reducao_iss",

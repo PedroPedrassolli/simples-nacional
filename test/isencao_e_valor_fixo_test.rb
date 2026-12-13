@@ -2,10 +2,6 @@
 
 require "test_helper"
 
-# Isenção e redução de ICMS e ISS (Res. CGSN 140/2018, art. 35), ICMS e ISS em valor fixo
-# (art. 33) e a atividade com IPI e ISS (LC 123/2006, art. 18, § 4º, VI). Valores fictícios,
-# RBT12 de R$ 500.000,00 (3ª faixa). As contas esperadas foram feitas à parte, com frações:
-#   Anexo I: 6,728% × 33,5% de ICMS; Anexo II: 8,0% e 32% de ICMS; Anexo III: 9,972% × 32,5% de ISS.
 describe "isenção, redução e valor fixo" do
   let(:atividades) { [{ tipo: "revenda", receita: 1_000_000, opcoes: [] }] }
   let(:extras) { {} }
@@ -46,7 +42,6 @@ describe "isenção, redução e valor fixo" do
   describe "na atividade com IPI e ISS" do
     let(:atividades) { [{ tipo: "industria_iss", receita: 4_000_000, opcoes: [] }] }
 
-    # Anexo II sem o ICMS (8% − 2,56%) + o ISS do Anexo III (3,2409%) = 8,15594%.
     it "usa o Anexo II sem o ICMS e com o ISS do Anexo III" do
       assert_equal 326_238, subject.das
       assert_equal %w[IRPJ CSLL Cofins PIS/Pasep CPP IPI ISS], subject.tributos.map(&:nome)
@@ -71,7 +66,6 @@ describe "isenção, redução e valor fixo" do
     let(:rbt12) { 20_000_000 }
     let(:extras) { { valores_fixos: { "ISS" => 40_000 }, receita_ano_anterior: 15_000_000 } }
 
-    # RBT12 de R$ 200.000,00 (2ª faixa), sem o ISS: R$ 886,72; mais R$ 400,00 de ISS fixo.
     it "tira o percentual do ISS e soma o valor fixo ao DAS" do
       assert_equal 128_672, subject.das
       assert_equal ["ISS (valor fixo)", 40_000], subject.tributos.last.to_h.values_at(:nome, :valor)

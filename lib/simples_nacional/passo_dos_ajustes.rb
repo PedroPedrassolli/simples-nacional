@@ -1,12 +1,7 @@
 # frozen_string_literal: true
 
 module SimplesNacional
-  # O passo "O que esta receita não paga no DAS": os tributos que o tipo de atividade e os
-  # qualificadores tiram da conta (segregação), o ICMS ou o ISS pago em valor fixo, a CBS e o
-  # IBS de quem optou pelo regime regular, o imposto que vem de outro anexo (transporte e
-  # atividade com IPI e ISS) e as reduções dadas pelo estado ou pelo município.
   module PassoDosAjustes
-    # [] quando a receita paga a divisão inteira.
     def self.montar(apurada, dados)
       motivos = motivos(apurada, dados)
       extras = [de_outro_anexo(apurada), *reducoes(apurada, dados)].compact
@@ -26,7 +21,6 @@ module SimplesNacional
       "Saem da conta: #{Formato.juntar(motivos.map { |nomes, porque, _fonte| "#{Formato.lista(nomes)} (#{porque})" })}."
     end
 
-    # [texto, fonte] do imposto que vem de outro anexo, na mesma faixa, ou nil.
     def self.de_outro_anexo(apurada)
       tributo, numero = apurada.atividade.tipo.de_outro_anexo.first
       return unless tributo && apurada.reparticao.key?(tributo)
@@ -35,7 +29,6 @@ module SimplesNacional
        "#{Formato.percentual(apurada.reparticao[tributo], 4)}.", apurada.atividade.tipo.fonte]
     end
 
-    # [[texto, fonte], ...] das reduções de ICMS e de ISS que ficaram na conta.
     def self.reducoes(apurada, dados)
       apurada.atividade.reducoes.filter_map do |tributo, fracao|
         next unless apurada.percentuais.key?(tributo)
@@ -50,7 +43,6 @@ module SimplesNacional
        "#{Formato.percentual(apurada.percentuais[tributo], 4)}.", opcao.fonte]
     end
 
-    # [[tributos, motivo, fonte], ...] só com os tributos que estavam na divisão.
     def self.motivos(apurada, dados)
       lista = [motivo_do_tipo(apurada.atividade.tipo), *motivos_das_opcoes(apurada.atividade, dados.regras),
                motivo_do_valor_fixo(dados), motivo_do_regime_regular(dados)]

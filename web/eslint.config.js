@@ -16,8 +16,6 @@ export default [
     rules: {
       ...js.configs.recommended.rules,
       ...reactHooks.configs.recommended.rules,
-      // Componentes (nomes com maiúscula) usados só no JSX contam como usados,
-      // inclusive quando chegam como parâmetro, ex.: { as: Tag }.
       "no-unused-vars": ["error", { varsIgnorePattern: "^[A-Z_]", argsIgnorePattern: "^[A-Z_]" }],
     },
   },

@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 module SimplesNacional
-  # Os últimos passos da memória de cálculo: o que fica fora do DAS e o DAS do mês.
   module PassosDoFim
     def self.fora_do_das(estimativas)
       estimativas.map do |estimativa|
@@ -10,7 +9,6 @@ module SimplesNacional
       end
     end
 
-    # O DAS do mês: a soma das receitas e do ICMS ou do ISS em valor fixo.
     def self.das(resultado)
       fixos = resultado.dados.valores_fixos
       return PassosDaAtividade.das_de_uma(resultado) if resultado.atividades.size == 1 && fixos.empty?

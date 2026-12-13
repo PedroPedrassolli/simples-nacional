@@ -1,5 +1,3 @@
-// O estado do formulário e a conferência antes de chamar a API (funções puras, testadas com
-// node --test). A regra fica na API: aqui só se confere o formato e se monta a URL.
 import { opcoesDoTipo, REDUCOES } from "./atividades.js";
 import { mesesDoHistorico, regrasDoAno, textosDosCampos } from "./periodos.js";
 import { dataBrasileira, formatarReais, nomeDoMes, paraApi, paraPercentual } from "./valores.js";
@@ -26,8 +24,6 @@ export const FORA_VAZIO = {
   difal_aliquota_interestadual: "",
 };
 
-// Os nomes dos campos de fora do DAS, na memória de cálculo (e para o leitor de tela). Na
-// tela, cada grupo tem um título ("ICMS", "CPP do Anexo IV"...) e o campo, um nome curto.
 export const ROTULOS_DE_FORA = {
   aliquota_iss: "Alíquota do ISS do município",
   aliquota_icms: "Alíquota do ICMS",
@@ -50,7 +46,6 @@ export const ROTULOS_DE_FORA = {
   difal_aliquota_interestadual: "Alíquota interestadual do ICMS (DIFAL)",
 };
 
-// Os campos de fora do DAS que são percentuais (o resto é valor em reais, o RAT e o FAP).
 const PERCENTUAIS_DE_FORA = new Set([
   "aliquota_iss",
   "aliquota_icms",
@@ -63,13 +58,10 @@ const PERCENTUAIS_DE_FORA = new Set([
   "difal_aliquota_interestadual",
 ]);
 
-// id: só para o React saber qual linha é qual quando uma é removida. reducoes: o percentual
-// de cada redução marcada ({ reducao_iss: "40" }).
 export function novaReceita(id, tipo = "", valor = "") {
   return { id, tipo, valor, opcoes: [], reducoes: {} };
 }
 
-// O MEI tem campos próprios (ver mei.js); ficam aqui para o formulário começar com tudo.
 export const MEI_VAZIO = {
   atividade: "",
   transportador: false,
@@ -79,15 +71,12 @@ export const MEI_VAZIO = {
 };
 
 export const VAZIO = {
-  // "simples" (ME e EPP) ou "mei".
   regime: "simples",
-  // O mês ("01" a "12") e o ano ficam em dois campos; periodo ("2026-03") só existe com os dois.
   mes_apuracao: "",
   ano_apuracao: "",
   periodo: "",
   inicio: "",
   receitas: [novaReceita(1)],
-  // "totais" (RBT12 e folha somadas) ou "meses" (mês a mês).
   modo: "totais",
   rbt12: "",
   rbt12_exportacao: "",
@@ -96,19 +85,15 @@ export const VAZIO = {
   receita_ano: "",
   receita_ano_anterior: "",
   receita_ano_exportacao: "",
-  // { "2025-03": { receita: "", exportacao: "", folha: "" } }
   meses: {},
   ibs_cbs_fora: false,
   icms_fixo: "",
   iss_fixo: "",
-  // Data do pagamento, "AAAA-MM-DD" (o campo de data do navegador já entrega assim).
   pagamento: "",
   fora: FORA_VAZIO,
   mei: MEI_VAZIO,
 };
 
-// Números fictícios (uma prestadora de serviços do Anexo III), para ver a calculadora
-// funcionando antes de juntar os números da empresa.
 export const EXEMPLO = {
   ...VAZIO,
   mes_apuracao: "03",
@@ -118,12 +103,10 @@ export const EXEMPLO = {
   rbt12: "500.000,00",
 };
 
-// "03" e "2026" → "2026-03"; vazio enquanto faltar um dos dois.
 export function periodoDe(mes, ano) {
   return mes && ano ? `${ano}-${mes}` : "";
 }
 
-// O que muda os campos: há exportação, Fator R ou Anexo IV entre as receitas?
 export function resumoDasReceitas(receitas) {
   return {
     exportacao: receitas.some((receita) => receita.opcoes.includes("exportacao")),
@@ -135,9 +118,6 @@ export function resumoDasReceitas(receitas) {
 export const PREENCHA = "Preencha este campo.";
 export const SO_NUMEROS = "Use só números, como 500.000,00.";
 
-// Confere o formulário do Simples. Devolve os parâmetros da URL e os erros por campo (vazio
-// quando está tudo certo). Os nomes dos erros seguem o formulário: "rbt12",
-// "receitas.0.valor", "receitas.0.reducao_iss", "meses.2025-03.receita", "fora.aliquota_iss".
 export function conferir(valores) {
   const { erros, parametros } = conferirMes(valores);
   if (valores.inicio) parametros.inicio = valores.inicio;
@@ -156,7 +136,6 @@ export function conferir(valores) {
   return { parametros, erros };
 }
 
-// O mês e o ano de apuração (o erro fica em "periodo", embaixo dos dois campos).
 export function conferirMes(valores) {
   const erros = {};
   const parametros = {};
@@ -165,7 +144,6 @@ export function conferirMes(valores) {
   return { erros, parametros };
 }
 
-// A data do pagamento é opcional: com ela, a API calcula a multa e os juros.
 export function conferirPagamento(valores, parametros, erros) {
   const texto = String(valores.pagamento ?? "").trim();
   if (texto === "") return;
@@ -173,7 +151,6 @@ export function conferirPagamento(valores, parametros, erros) {
   else erros.pagamento = "Use uma data completa, como 15/07/2026.";
 }
 
-// "revenda:30000.00:st_icms+reducao_icms=40;servicos_3:10000.00"
 function receitas(lista, ano, erros) {
   return lista
     .map((receita, indice) => {
@@ -193,8 +170,6 @@ function receitas(lista, ano, erros) {
     .join(";");
 }
 
-// "reducao_iss=40": o percentual da redução vai depois do "=". Mais que 0% e menos que 100%
-// (100% é a isenção, que tem caixa própria), com até 4 casas.
 function reducao(receita, codigo, indice, erros) {
   const texto = String(receita.reducoes?.[codigo] ?? "").trim();
   const percentual = paraPercentual(texto);
@@ -209,7 +184,6 @@ function reducao(receita, codigo, indice, erros) {
   return `${codigo}=${percentual ?? ""}`;
 }
 
-// Os totais à mão: só os campos que aparecem na tela.
 function totais(valores, resumo, erros) {
   const textos = textosDosCampos(valores.periodo, valores.inicio);
   const parametros = {};
@@ -224,8 +198,6 @@ function totais(valores, resumo, erros) {
   return parametros;
 }
 
-// O mês a mês: um parâmetro por mês, "receita:exportação:folha" (exportação e folha em
-// branco valem zero).
 function meses(valores, resumo, erros) {
   const parametros = {};
   for (const mes of mesesDoHistorico(valores.periodo, valores.inicio)) {
@@ -250,21 +222,17 @@ function meses(valores, resumo, erros) {
   return parametros;
 }
 
-// nome: o nome do campo em valores e na API. chave: o nome do erro, quando é outro (no MEI,
-// "mei.receita_ano" vai para a API como receita_ano).
 export function obrigatorio(valores, nome, parametros, erros, chave = nome) {
   const valor = paraApi(valores[nome]);
   if (valor !== null) parametros[nome] = valor;
   else erros[chave] = String(valores[nome]).trim() === "" ? PREENCHA : SO_NUMEROS;
 }
 
-// Em branco, não vai para a API.
 export function opcional(valores, nome, parametros, erros, chave = nome) {
   if (String(valores[nome] ?? "").trim() === "") return;
   obrigatorio(valores, nome, parametros, erros, chave);
 }
 
-// Tudo opcional: só vai o que foi preenchido.
 function foraDoDas(fora, erros) {
   const parametros = {};
   for (const [nome, texto] of Object.entries(fora)) {
@@ -293,8 +261,6 @@ function mensagemFora(nome) {
   return SO_NUMEROS;
 }
 
-// Os dados que a pessoa informou, para a memória de cálculo: [[rótulo, valor], ...]. As
-// receitas do mês e o mês a mês ficam de fora (a memória mostra os dois em tabelas).
 export function linhasDaMemoria(valores) {
   const { novas } = regrasDoAno(valores.periodo);
   const textos = textosDosCampos(valores.periodo, valores.inicio);
@@ -306,7 +272,6 @@ export function linhasDaMemoria(valores) {
   ]);
   if (novas && valores.ibs_cbs_fora) linhas.push(["IBS e CBS", "fora do DAS (regime regular)"]);
 
-  // Só os campos que aparecem na tela e foram preenchidos.
   const se = (mostra, rotulo, nome) => {
     const texto = String(valores[nome] ?? "").trim();
     if (mostra && texto !== "") linhas.push([rotulo, `R$ ${formatarReais(texto)}`]);
@@ -341,7 +306,6 @@ export function linhasDaMemoria(valores) {
   return linhas;
 }
 
-// "3,5" → "3,5%" (alíquotas e RAT), "1,5" → "1,5" (FAP), "8000" → "R$ 8.000,00" (o resto).
 function valorDeFora(nome, texto) {
   if (PERCENTUAIS_DE_FORA.has(nome) || nome === "rat") return `${texto}%`;
   if (nome === "fap") return texto;

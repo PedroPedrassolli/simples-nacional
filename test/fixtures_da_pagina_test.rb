@@ -5,11 +5,6 @@ require "json"
 
 API_DA_PAGINA = carregar_api("calcular")
 
-# Os testes da página (web/e2e) simulam a API com respostas guardadas em
-# web/e2e/fixtures/. Este teste garante que elas são iguais ao que a API devolve hoje:
-# se o JSON mudar, a CI avisa. Para atualizar as fixtures depois de mudar a API de
-# propósito: ATUALIZAR_FIXTURES=1 bundle exec rake test (e confira o diff).
-# Os parâmetros são os que a página manda (web/src/formulario.js). Valores fictícios.
 FIXTURES_DA_PAGINA = {
   "anexo-3.json" => { "periodo" => "2026-03", "atividades" => "servicos_3:40000.00", "rbt12" => "500000.00" },
   "fator-r.json" => { "periodo" => "2026-03", "atividades" => "fator_r:40000.00", "rbt12" => "500000.00",

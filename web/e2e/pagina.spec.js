@@ -2,8 +2,6 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import fs from "node:fs";
 
-// A API é simulada com respostas reais guardadas em e2e/fixtures/ (o teste
-// test/fixtures_da_pagina_test.rb confere que elas continuam iguais às da API).
 const fixture = (nome) => JSON.parse(fs.readFileSync(new URL(`fixtures/${nome}`, import.meta.url)));
 const ANEXO_3 = fixture("anexo-3.json");
 const FATOR_R = fixture("fator-r.json");
@@ -13,10 +11,8 @@ const ANO_2027 = fixture("ano-2027.json");
 const SUBLIMITE = fixture("sublimite.json");
 const SITUACOES = fixture("situacoes.json");
 const MEI = fixture("mei.json");
-// Empresa fictícia; test/api_cnpj_test.rb confere que é a resposta atual de api/cnpj.rb.
 const CNPJ = fixture("cnpj.json");
 
-// A resposta guardada que combina com o que a página pediu.
 function respostaPara(parametros) {
   const atividades = parametros.get("atividades") ?? "";
   if (parametros.get("regime") === "mei") return MEI;
@@ -29,7 +25,6 @@ function respostaPara(parametros) {
   return ANEXO_3;
 }
 
-// Guarda os parâmetros de cada chamada, para conferir o que a página mandou.
 async function simularApi(page, resposta = { status: 200 }) {
   const chamadas = [];
   await page.route("**/api/calcular?*", (route) => {
@@ -58,14 +53,12 @@ async function consultarCnpj(page, cnpj) {
   await page.getByRole("button", { name: "Consultar", exact: true }).click();
 }
 
-// O mês e o ano ficam em duas listas: "2026-03" escolhe março e 2026.
 async function escolherMes(page, periodo) {
   const [ano, mes] = periodo.split("-");
   await page.getByLabel("Mês de apuração").selectOption(mes);
   await page.getByLabel("Ano de apuração").selectOption(ano);
 }
 
-// Uma receita só: o caso mais comum.
 async function preencher(
   page,
   { periodo = "2026-03", inicio, tipo = "servicos_3", valor = "40.000", rbt12, folha },
@@ -82,8 +75,6 @@ const calcular = (page) => page.getByRole("button", { name: "Calcular" }).click(
 const das = (page, valor = "") =>
   page.getByRole("heading", { name: new RegExp(`DAS estimado\\s*${valor}`) });
 
-// Verificação automática de acessibilidade com o axe (regras WCAG 2.1 A e AA).
-// Falha só com problemas "serious" ou "critical" e lista cada um com o elemento afetado.
 async function problemasGraves(page) {
   const resultado = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
@@ -108,7 +99,6 @@ test("calcula uma receita e mostra o DAS, a divisão e o passo a passo", async (
   await expect(page.locator(".resumo").getByText("9,9720%", { exact: true })).toBeVisible();
   await expect(page.locator(".resumo").getByText(/^III – Locação de bens móveis/)).toBeVisible();
 
-  // A divisão entre os tributos, numa tabela com cabeçalho de linha e de coluna.
   const tabela = page.getByRole("table", { name: "Divisão do DAS entre os tributos" });
   await expect(tabela.getByRole("row", { name: "ISS 3,2409% R$ 1.296,36" })).toBeVisible();
   await expect(tabela.getByRole("rowheader")).toHaveText([
@@ -120,7 +110,6 @@ test("calcula uma receita e mostra o DAS, a divisão e o passo a passo", async (
     "ISS",
     "DAS",
   ]);
-  // Uma receita só: sem a tabela das receitas e sem o "fora do DAS".
   await expect(page.getByRole("heading", { name: "DAS de cada receita" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Fora do DAS" })).toHaveCount(0);
 
@@ -138,7 +127,6 @@ test("calcula uma receita e mostra o DAS, a divisão e o passo a passo", async (
     "DAS estimado",
   ]);
 
-  // A página converte o que foi digitado para o formato da API.
   expect(Object.fromEntries(chamadas[0])).toEqual({
     periodo: "2026-03",
     atividades: "servicos_3:40000.00",
@@ -152,7 +140,6 @@ test("separa as receitas por atividade, como no PGDAS-D", async ({ page }) => {
   await preencher(page, { tipo: "revenda", valor: "30.000", rbt12: "500.000" });
   await page.getByRole("button", { name: "+ Adicionar outra receita" }).click();
 
-  // Com duas receitas, cada campo ganha o número da linha, e aparece a soma do mês.
   await page.getByLabel("Tipo da receita 2").selectOption("servicos_3");
   await page.getByLabel("Valor no mês 2").fill("10.000");
   await expect(page.getByText("Receita do mês: R$ 40.000,00")).toBeVisible();
@@ -171,7 +158,6 @@ test("separa as receitas por atividade, como no PGDAS-D", async ({ page }) => {
   await expect(page.locator(".resumo")).toContainText("Alíquota média");
   expect(chamadas[0].get("atividades")).toBe("revenda:30000.00:st_icms;servicos_3:10000.00");
 
-  // Remover a 2ª volta para uma receita só, sem número nos campos.
   await page.getByRole("button", { name: "Remover a receita 2" }).click();
   await expect(page.getByLabel("Valor no mês", { exact: true })).toHaveValue("30.000,00");
   await expect(page.getByText("Receita do mês: R$")).toHaveCount(0);
@@ -186,12 +172,10 @@ test("mostra só as situações especiais que valem para o tipo e o ano", async 
   await expect(page.getByLabel("PIS/Pasep e Cofins monofásicos")).toBeVisible();
   await expect(page.getByLabel("Produto com IPI mantido (Zona Franca de Manaus)")).toHaveCount(0);
 
-  // Em 2027 o monofásico muda de nome e aparece o IPI mantido.
   await escolherMes(page, "2027-03");
   await expect(page.getByLabel("IBS e CBS com tributação concentrada (monofásica)")).toBeVisible();
   await expect(page.getByLabel("Produto com IPI mantido (Zona Franca de Manaus)")).toBeVisible();
 
-  // A locação não tem situações especiais; a dica explica o tipo.
   await tipo.selectOption("locacao");
   await expect(page.locator("summary", { hasText: "Situações especiais" })).toHaveCount(0);
   await expect(tipo).toHaveAccessibleDescription(/Anexo III sem o ISS/);
@@ -229,7 +213,6 @@ test("com poucos meses de atividade, pede a receita desde o início", async ({ p
   expect(chamadas[0].get("inicio")).toBe("2025-11");
   expect(chamadas[0].get("rbt12")).toBe("100000.00");
 
-  // Trocar o mês de apuração para um que deixa o início fora da lista volta para "12 meses ou mais".
   await escolherMes(page, "2026-12");
   await expect(page.getByLabel("Início das atividades")).toHaveValue("");
 });
@@ -288,7 +271,6 @@ test("aceita os meses anteriores mês a mês e mostra as somas", async ({ page }
   await page.getByLabel("Mês a mês", { exact: true }).check();
   await expect(page.getByLabel(/^Receita bruta dos 12/)).toHaveCount(0);
 
-  // Um mês em branco: a página aponta o mês, sem chamar a API.
   await calcular(page);
   const marco = page.getByLabel("Receita de março de 2025");
   await expect(marco).toBeFocused();
@@ -330,7 +312,6 @@ test("no Anexo IV, estima a CPP paga fora do DAS", async ({ page }) => {
   const chamadas = await simularApi(page);
   await page.goto("/");
   await page.getByText("Tributos pagos fora do DAS").click();
-  // Os campos da CPP só aparecem com uma receita do Anexo IV.
   await expect(page.getByLabel("Salários dos empregados")).toHaveCount(0);
   await preencher(page, { tipo: "servicos_4", rbt12: "500.000" });
   await page.getByLabel("Salários dos empregados").fill("30.000");
@@ -358,7 +339,6 @@ test("abre os campos do sublimite sozinho e mostra o ICMS fora do DAS", async ({
     valor: "400.000",
     rbt12: "3.900.000",
   });
-  // A receita pode passar do sublimite: os campos opcionais abrem sozinhos.
   await expect(page.getByLabel("Receita bruta de 2026 até o mês anterior")).toBeVisible();
   await page.getByLabel("Receita bruta de 2026 até o mês anterior").fill("3.300.000");
   await page.getByLabel("Receita bruta de 2025").fill("3.700.000");
@@ -392,7 +372,6 @@ test("aponta o campo com problema sem chamar a API", async ({ page }) => {
   const campo = page.getByLabel("Receita bruta dos 12 meses anteriores (RBT12)");
   await expect(campo).toHaveAttribute("aria-invalid", "true");
   await expect(campo).toHaveAccessibleDescription(/Use só números, como 500\.000,00\./);
-  // O foco vai para o campo com problema, e o leitor de tela lê a mensagem.
   await expect(campo).toBeFocused();
   expect(chamadas).toHaveLength(0);
 });
@@ -445,13 +424,11 @@ test("avisa quando os dados mudam depois do cálculo", async ({ page }) => {
   await expect(das(page)).toBeVisible();
   await expect(page.getByText("Você mudou os dados")).toHaveCount(0);
 
-  // Só formatar ("41000" → "41.000,00") não conta como mudança; mudar o valor conta.
   await page.getByLabel("Valor no mês", { exact: true }).fill("41000");
   await expect(page.getByText("Você mudou os dados depois deste cálculo")).toBeVisible();
 });
 
 test("avisa também quando os dados mudam enquanto a conta é feita", async ({ page }) => {
-  // A API demora; a pessoa muda a receita antes da resposta chegar.
   await page.route("**/api/calcular?*", async (route) => {
     await new Promise((pronto) => setTimeout(pronto, 500));
     await route.fulfill({ status: 200, json: ANEXO_3 });
@@ -504,7 +481,6 @@ test("mostra uma mensagem quando a rede falha e libera o botão", async ({ page 
 
 test("imprime a memória de cálculo com os dados, o resultado e a conta", async ({ page }) => {
   await simularApi(page);
-  // window.print abriria a janela de impressão: aqui só conta as chamadas.
   await page.addInitScript(() => {
     window.impressoes = 0;
     window.print = () => window.impressoes++;
@@ -518,7 +494,6 @@ test("imprime a memória de cálculo com os dados, o resultado e a conta", async
   await page.getByRole("button", { name: "Imprimir ou salvar a memória de cálculo" }).click();
   expect(await page.evaluate(() => window.impressoes)).toBe(1);
 
-  // Na tela a memória fica escondida; na impressão, só ela aparece.
   const memoria = page.locator(".memoria");
   await expect(memoria).toBeHidden();
   await page.emulateMedia({ media: "print" });
@@ -579,13 +554,11 @@ test("escolhe o mês e o ano em duas listas e pede os dois", async ({ page }) =>
   await page.getByLabel("Valor no mês", { exact: true }).fill("40.000");
   await calcular(page);
 
-  // Falta o ano: o foco vai para ele, com a mensagem; o mês escolhido não fica marcado.
   const ano = page.getByLabel("Ano de apuração");
   await expect(ano).toBeFocused();
   await expect(ano).toHaveAccessibleDescription(/Escolha o mês e o ano de apuração\./);
   await expect(page.getByLabel("Mês de apuração")).not.toHaveAttribute("aria-invalid", "true");
 
-  // Com os dois, o resto do formulário passa a seguir o mês escolhido.
   await ano.selectOption("2026");
   await expect(
     page.getByLabel("Início das atividades").locator("option", { hasText: "outubro de 2026" }),
@@ -600,7 +573,6 @@ test("calcula o DAS do MEI, com o limite do ano e o atraso", async ({ page }) =>
   const chamadas = await simularApi(page);
   await page.goto("/");
   await page.getByLabel("MEI", { exact: true }).check();
-  // O MEI paga valores fixos: sem receitas do mês, meses anteriores ou fora do DAS.
   await expect(page.getByLabel("Tipo da receita", { exact: true })).toHaveCount(0);
   await expect(page.getByText("Tributos pagos fora do DAS")).toHaveCount(0);
   await escolherMes(page, "2026-03");
@@ -631,7 +603,6 @@ test("calcula o DAS do MEI, com o limite do ano e o atraso", async ({ page }) =>
   await expect(page.locator(".secao-passos h3")).toHaveText(["DAS do MEI"]);
   await expect(page.locator(".secao-passos h4").last()).toHaveText("Multa e juros");
 
-  // A memória de cálculo também é a do MEI.
   await page.emulateMedia({ media: "print" });
   const memoria = page.locator(".memoria");
   await expect(memoria.getByRole("heading", { level: 2 })).toHaveText(
@@ -651,7 +622,6 @@ test("aplica a redução e a isenção, estima o ICMS-ST e o DIFAL e calcula o a
   await page.getByLabel("Tipo da receita 2").selectOption("revenda");
   await page.getByLabel("Valor no mês 2").fill("10.000");
 
-  // O percentual aparece embaixo da caixa marcada; a isenção desmarca a redução (e o contrário).
   await page.locator("summary", { hasText: "Situações especiais 1" }).click();
   const reducao = page.getByLabel("Redução do ISS dada pelo município");
   const isencao = page.getByLabel("Isenção do ISS dada pelo município");
@@ -666,7 +636,6 @@ test("aplica a redução e a isenção, estima o ICMS-ST e o DIFAL e calcula o a
   await page.locator("summary", { hasText: "Situações especiais 2" }).click();
   await page.getByLabel("Isenção do ICMS dada pelo estado").check();
 
-  // Cada tributo de fora do DAS é um grupo, com nomes curtos nos campos.
   await page.getByText("Tributos pagos fora do DAS").click();
   const st = page.getByRole("group", { name: "ICMS por substituição tributária" });
   await st.getByLabel("Valor da venda").fill("100");
@@ -712,7 +681,6 @@ test("pede o percentual da redução e os valores fixos em reais", async ({ page
   await page.getByLabel("ISS por mês").fill("abc");
   await calcular(page);
 
-  // O valor fixo vem antes das receitas: o foco vai para ele primeiro.
   await expect(page.getByLabel("ISS por mês")).toBeFocused();
   await expect(page.getByLabel("ISS por mês")).toHaveAccessibleDescription(/Use só números/);
   const campo = page.getByLabel("Redução do ISS", { exact: true });
@@ -729,7 +697,6 @@ test("pede o percentual da redução e os valores fixos em reais", async ({ page
 
 test("troca o tema pelo botão e lembra a escolha", async ({ page }) => {
   await page.goto("/");
-  // Escuro por padrão, como no portfólio.
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.getByRole("button", { name: "Usar tema claro" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -751,17 +718,14 @@ for (const tema of ["light", "dark"]) {
   test(`não tem problemas graves de acessibilidade (tema ${tema})`, async ({ page }) => {
     await simularApi(page);
     await simularCnpj(page);
-    // O tema é o do botão (salvo no localStorage), como no portfólio, e não o do sistema.
     await page.addInitScript((escolhido) => localStorage.setItem("theme", escolhido), tema);
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", tema);
     expect(await problemasGraves(page)).toEqual([]);
 
-    // Com os erros dos campos.
     await calcular(page);
     expect(await problemasGraves(page)).toEqual([]);
 
-    // Com duas receitas, situações marcadas, mês a mês e os opcionais abertos.
     await preencher(page, { tipo: "revenda", valor: "30.000" });
     await page.getByRole("button", { name: "+ Adicionar outra receita" }).click();
     await page.getByLabel("Tipo da receita 2").selectOption("fator_r");
@@ -773,7 +737,6 @@ for (const tema of ["light", "dark"]) {
     await page.getByText("Tributos pagos fora do DAS").click();
     expect(await problemasGraves(page)).toEqual([]);
 
-    // Com o resultado (várias receitas) e o passo a passo abertos, e desatualizado.
     await page.getByLabel("Somados", { exact: true }).check();
     await page.getByLabel(/^Receita bruta dos 12/).fill("500.000");
     await page.getByLabel("Receita de exportação nos mesmos meses").fill("0");
@@ -785,7 +748,6 @@ for (const tema of ["light", "dark"]) {
     await expect(page.getByText("Você mudou os dados depois deste cálculo")).toBeVisible();
     expect(await problemasGraves(page)).toEqual([]);
 
-    // Com o "fora do DAS" no resultado.
     await page.getByRole("button", { name: "Usar um exemplo" }).click();
     await escolherMes(page, "2027-03");
     await page.getByLabel("Receita bruta de fevereiro de 2027").fill("40.000");
@@ -793,12 +755,10 @@ for (const tema of ["light", "dark"]) {
     await expect(page.locator(".fora")).toBeVisible();
     expect(await problemasGraves(page)).toEqual([]);
 
-    // Com a consulta de CNPJ aberta e respondida.
     await consultarCnpj(page, "11.222.333/0001-81");
     await expect(page.getByText("EMPRESA FICTICIA LTDA")).toBeVisible();
     expect(await problemasGraves(page)).toEqual([]);
 
-    // E com o MEI: o formulário, o atraso aberto e o resultado.
     await page.getByLabel("MEI", { exact: true }).check();
     await page.getByLabel("Atividade do MEI").selectOption("comercio");
     await page.locator("summary", { hasText: "Pagamento em atraso" }).click();
@@ -850,7 +810,6 @@ test.describe("num celular de 320 px", () => {
     await expect(page.locator(".secao-passos h4").first()).toBeVisible();
     await semRolagemLateral(page);
 
-    // E com o "fora do DAS" (Anexo IV).
     await page.getByRole("button", { name: "Remover a receita 2" }).click();
     await page.getByLabel("Tipo da receita", { exact: true }).selectOption("servicos_4");
     await calcular(page);
@@ -864,8 +823,6 @@ test.describe("num celular de 320 px", () => {
     await page.getByLabel("A empresa optou por pagar o IBS e a CBS fora do DAS").check();
     await page.getByText("Tributos pagos fora do DAS").click();
     await semRolagemLateral(page);
-    // Em cada grupo, as caixas da mesma linha começam na mesma altura, e o "%" fica dentro
-    // da borda da caixa.
     const problemas = await page.locator(".grupo-fora .grade").evaluateAll((grades) =>
       grades.flatMap((grade) => {
         const caixas = [
@@ -879,7 +836,6 @@ test.describe("num celular de 320 px", () => {
           linhas.set(linha, [...(linhas.get(linha) ?? []), Math.round(top)]);
           const sufixo = caixa.querySelector("span:last-child");
           if (sufixo && caixa.classList.contains("percentual")) {
-            // A posição do texto "%" (e não da caixa do span, que inclui o espaço interno).
             const texto = document.createRange();
             texto.selectNodeContents(sufixo);
             const fora =

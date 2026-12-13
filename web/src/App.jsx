@@ -6,10 +6,6 @@ import { useTema } from "./tema.js";
 const REPOSITORIO = "https://github.com/PedroPedrassolli/simples-nacional";
 const PORTFOLIO = "https://pedrassolli.vercel.app";
 
-// A página inteira, no mesmo padrão visual do portfólio: cabeçalho fixo com a marca e o
-// botão de tema, abertura (hero), seções com título grande e rodapé com o lema.
-// No build ela vira HTML pronto (scripts/prerender.mjs), e o React só assume os eventos
-// no navegador: o texto aparece antes do JavaScript e nada pula de lugar.
 export default function App() {
   return (
     <>
@@ -67,8 +63,6 @@ export default function App() {
   );
 }
 
-// Cabeçalho fixo, como o do portfólio: a marca leva ao portfólio, o menu leva às partes
-// desta página (só no computador) e os botões ficam à direita.
 function Cabecalho() {
   return (
     <header className="cabecalho" id="topo">
@@ -128,7 +122,6 @@ function BotaoTema() {
   );
 }
 
-// Seção com título grande e descrição, como as do portfólio (Section.jsx).
 function Secao({ id, titulo, descricao, children }) {
   return (
     <section id={id} className="secao" aria-labelledby={`${id}-titulo`}>
@@ -143,9 +136,6 @@ function Secao({ id, titulo, descricao, children }) {
   );
 }
 
-// O que a calculadora faz e o que ela não faz. Ela faz a mesma apuração do PGDAS-D para os
-// casos mais comuns, mas quem gera a guia é o PGDAS-D (ou o PGMEI), e os casos da lista de
-// baixo pedem um contador.
 function Aviso() {
   return (
     <div className="aviso">

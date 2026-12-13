@@ -1,10 +1,6 @@
 import { useId } from "react";
 import { formatarReais, NOMES_DOS_MESES } from "./valores.js";
 
-// Peças do formulário. Cada campo liga a dica e a mensagem de erro ao próprio campo
-// (aria-describedby), para o leitor de tela ler as duas junto com o rótulo.
-
-// Um grupo de campos (fieldset), com o título na legenda.
 export function Etapa({ titulo, children, dica }) {
   return (
     <fieldset className="etapa">
@@ -36,7 +32,6 @@ function Ajuda({ id, dica, erro }) {
   );
 }
 
-// Valor em reais. Ao sair do campo, "500000" vira "500.000,00".
 export function CampoReais({ nome, rotulo, dica, valor, erro, aoMudar, rotuloOculto }) {
   const id = useId();
   return (
@@ -56,8 +51,6 @@ export function CampoReais({ nome, rotulo, dica, valor, erro, aoMudar, rotuloOcu
           name={nome}
           inputMode="decimal"
           autoComplete="off"
-          // "R$ 9.999.999,99" tem 15 caracteres: sobra espaço, e um texto enorme colado
-          // não chega à conta.
           maxLength={20}
           placeholder="0,00"
           value={valor}
@@ -75,7 +68,6 @@ export function CampoReais({ nome, rotulo, dica, valor, erro, aoMudar, rotuloOcu
   );
 }
 
-// Percentual (alíquota): "3,5" quer dizer 3,5%. sufixo: "" para número sem "%" (o FAP).
 export function CampoPercentual({ nome, rotulo, dica, valor, erro, aoMudar, sufixo = "%" }) {
   const id = useId();
   return (
@@ -106,8 +98,6 @@ export function CampoPercentual({ nome, rotulo, dica, valor, erro, aoMudar, sufi
   );
 }
 
-// Lista de opções. vazio: o texto da primeira opção, que não pode ser escolhida de volta.
-// grupos: [{ rotulo, opcoes }] para separar por ano; senão, opcoes.
 export function CampoLista({ nome, rotulo, dica, vazio, opcoes, grupos, valor, erro, aoMudar }) {
   const id = useId();
   const lista = (itens) =>
@@ -150,9 +140,6 @@ export function CampoLista({ nome, rotulo, dica, vazio, opcoes, grupos, valor, e
   );
 }
 
-// O mês de apuração em duas listas lado a lado (mês e ano), para escolher sem rolar uma lista
-// de 36 meses. Os dois rótulos ficam só para o leitor de tela ("Mês de apuração", "Ano de
-// apuração"); na tela, a legenda do grupo já diz o que é.
 export function CampoMesEAno({ mes, ano, anos, dica, erro, aoMudar }) {
   const id = useId();
   const lista = (nome, rotulo, valor, opcoes) => (
@@ -210,7 +197,6 @@ export function CampoMesEAno({ mes, ano, anos, dica, erro, aoMudar }) {
   );
 }
 
-// Data (o campo de data do navegador entrega "AAAA-MM-DD", o formato da API).
 export function CampoData({ nome, rotulo, dica, valor, erro, aoMudar }) {
   const id = useId();
   return (
@@ -236,8 +222,6 @@ export function CampoData({ nome, rotulo, dica, valor, erro, aoMudar }) {
   );
 }
 
-// Caixa de marcar, com a explicação embaixo. children: o que aparece embaixo quando faz
-// sentido (o percentual da redução, por exemplo).
 export function Caixa({ nome, rotulo, dica, marcada, aoMudar, children }) {
   const id = useId();
   return (
@@ -261,8 +245,6 @@ export function Caixa({ nome, rotulo, dica, marcada, aoMudar, children }) {
   );
 }
 
-// Duas (ou mais) escolhas com cara de chave: botões de rádio, um ao lado do outro. titulo:
-// o texto que aparece em cima (e que o leitor de tela lê como nome do grupo).
 export function Alternar({ nome, titulo, opcoes, valor, aoMudar }) {
   const id = useId();
   return (
@@ -288,7 +270,6 @@ export function Alternar({ nome, titulo, opcoes, valor, aoMudar }) {
   );
 }
 
-// Parte que abre e fecha (details), no padrão visual da página.
 export function Revelar({ titulo, dica, selo, aberto, aoAlternar, className, children }) {
   return (
     <details

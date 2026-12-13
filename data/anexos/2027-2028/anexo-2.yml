@@ -1,15 +1,3 @@
-# Anexo II da Lei Complementar nº 123/2006, para os anos-calendário 2027 e 2028.
-# Título na lei: Alíquotas e Partilha do Simples Nacional - Indústria.
-#
-# Redação do Anexo XIX da LC 214/2025, que o art. 519 dela põe no lugar do Anexo II da
-# LC 123/2006 a partir de 1º/1/2027 (tabela "Para os anos-calendário 2027 e 2028").
-# Copiado do texto compilado no Planalto (link em "fonte"), sem os trechos riscados.
-# Em 2029 vem outra tabela (a calculadora ainda não aceita 2029).
-#
-# Mudanças em relação a 2026: a CBS entra no lugar da Cofins e do PIS/Pasep, entra o
-# IBS, e a alíquota nominal da 6ª faixa é um pouco menor. O formato é o mesmo dos arquivos
-# de 2026 (ver data/anexos/2026). Na 6ª faixa não há ICMS, ISS nem IBS: eles são
-# calculados com a 5ª faixa (Res. CGSN 140/2018, art. 21, IV, na redação da Res. CGSN 190/2026).
 anexo: 2
 nome: Indústria
 fonte: https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm

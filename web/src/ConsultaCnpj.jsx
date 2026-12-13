@@ -4,8 +4,6 @@ import { textoSimples } from "./valores.js";
 
 const LEI = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm";
 
-// Consulta opcional: mostra a empresa, o CNAE principal e a situação no Simples.
-// Não muda a conta; serve para ajudar a escolher o anexo.
 export default function ConsultaCnpj() {
   const [cnpj, setCnpj] = useState("");
   const [estado, setEstado] = useState({ carregando: false, empresa: null, erro: null });
@@ -47,8 +45,6 @@ export default function ConsultaCnpj() {
               id={id}
               name="cnpj"
               autoComplete="off"
-              // O CNPJ novo pode ter letras (Receita Federal, desde julho de 2026), por isso o
-              // teclado é o de texto, em maiúsculas e sem corretor ortográfico.
               autoCapitalize="characters"
               spellCheck={false}
               placeholder="00.000.000/0000-00"
@@ -67,8 +63,6 @@ export default function ConsultaCnpj() {
             {estado.erro}
           </p>
         )}
-        {/* A região fica sempre na página (vazia até a resposta) para o leitor de tela
-          anunciar a empresa quando ela aparece. */}
         <div className="cnpj-resposta" aria-live="polite">
           {estado.empresa && <Empresa empresa={estado.empresa} />}
         </div>

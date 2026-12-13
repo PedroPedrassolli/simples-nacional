@@ -14,7 +14,6 @@ import Resultado, { ContaPassoAPasso } from "./Resultado.jsx";
 import ResultadoDoMei from "./ResultadoDoMei.jsx";
 import { nomeDoMes } from "./valores.js";
 
-// Um MEI fictício de comércio, para o botão "Usar um exemplo" quando o MEI está escolhido.
 const EXEMPLO_DO_MEI = {
   ...VAZIO,
   regime: "mei",
@@ -24,27 +23,18 @@ const EXEMPLO_DO_MEI = {
   mei: { ...MEI_VAZIO, atividade: "comercio" },
 };
 
-// As partes que abrem e fecham. Com erro num campo de dentro, a parte abre sozinha.
 const FECHADAS = { sublimite: false, fora: false, fixo: false, pagamento: false };
 
 const SEM_RESULTADO = { carregando: false, resultado: null, erro: null, entradas: null };
 
-// O formulário e, ao lado (abaixo, no celular), o resultado. Embaixo do formulário vai a
-// consulta de CNPJ (consulta), e a conta passo a passo ocupa a largura toda. A memória de
-// cálculo só aparece na impressão (e no PDF). A posição de cada parte fica no estilo.css.
 export default function Calculadora({ consulta }) {
   const [valores, setValores] = useState(VAZIO);
   const [erros, setErros] = useState({});
   const [estado, setEstado] = useState(SEM_RESULTADO);
-  // O resultado na tela foi calculado com outros valores: a pessoa mudou um campo depois.
   const [desatualizado, setDesatualizado] = useState(false);
   const [abertas, setAbertas] = useState(FECHADAS);
-  // Aumenta a cada tentativa com erro, para o efeito abaixo levar o foco ao primeiro campo.
   const [tentativasComErro, setTentativasComErro] = useState(0);
-  // Número do último pedido à API: uma resposta atrasada de um pedido antigo é ignorada.
   const pedido = useRef(0);
-  // Quantas vezes os campos mudaram: se a pessoa mexer enquanto a API responde, o
-  // resultado que chega já foi calculado com os valores antigos e nasce desatualizado.
   const mudancas = useRef(0);
   const formulario = useRef(null);
   const tituloResultado = useRef(null);
@@ -53,27 +43,19 @@ export default function Calculadora({ consulta }) {
   const mei = valores.regime === "mei";
   const abrir = (parte, aberta = true) => setAbertas((atual) => ({ ...atual, [parte]: aberta }));
 
-  // Leva o foco para o resultado: quem usa leitor de tela ouve o DAS logo depois de
-  // calcular, e no celular a página rola até ele.
   useEffect(() => {
     if (estado.resultado) tituloResultado.current?.focus();
   }, [estado.resultado]);
 
-  // Com erro, o foco vai para o primeiro campo com problema (o leitor de tela lê a mensagem).
   useEffect(() => {
     if (tentativasComErro > 0) formulario.current?.querySelector("[aria-invalid=true]")?.focus();
   }, [tentativasComErro]);
 
-  // mudanca: os campos novos. como.formatacao: só mudou o jeito de mostrar ("500000" virou
-  // "500.000,00"), então o resultado na tela continua valendo.
   function mudar(mudanca, como = {}) {
     const novos = { ...valores, ...mudanca };
-    // O mês e o ano ficam em dois campos; o período só existe com os dois escolhidos.
     if ("mes_apuracao" in mudanca || "ano_apuracao" in mudanca)
       novos.periodo = periodoDe(novos.mes_apuracao, novos.ano_apuracao);
-    // Trocou o mês de apuração e o início escolhido ficou fora da lista: volta para "já tinha".
     if (!mesesDeInicio(novos.periodo).includes(novos.inicio)) novos.inicio = "";
-    // Os valores acabaram de passar do sublimite: abre os campos opcionais dele.
     if (!podePassarDoSublimite(valores) && podePassarDoSublimite(novos)) abrir("sublimite");
     if (!como.formatacao) {
       mudancas.current++;
@@ -102,7 +84,6 @@ export default function Calculadora({ consulta }) {
     const mudancasNoPedido = mudancas.current;
     setEstado({ ...SEM_RESULTADO, carregando: true });
     const { resultado, erro } = await calcular(conferido.parametros);
-    // Enquanto esperava, a pessoa limpou o formulário ou pediu outro cálculo.
     if (estePedido !== pedido.current) return;
     setEstado({
       carregando: false,
@@ -111,7 +92,6 @@ export default function Calculadora({ consulta }) {
       entradas: valores,
     });
     setDesatualizado(mudancas.current !== mudancasNoPedido);
-    // Falta dado para estimar algo fora do DAS: abre a parte desses campos.
     if (resultado?.fora_do_das?.some((estimativa) => estimativa.falta)) abrir("fora");
   }
 
@@ -278,8 +258,6 @@ export default function Calculadora({ consulta }) {
   );
 }
 
-// A guia "em branco" antes do primeiro cálculo (e enquanto a API responde): diz onde o
-// resultado vai aparecer e resume a conta.
 function ComoFunciona({ carregando, mei }) {
   return (
     <section className="cartao como" aria-labelledby="como-titulo" aria-busy={carregando}>

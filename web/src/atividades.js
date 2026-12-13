@@ -1,21 +1,10 @@
-// Os tipos de receita do formulário (a segregação do PGDAS-D) e as situações de cada um.
-// Os códigos são os da API (lib/simples_nacional/atividades.rb); os textos resumem onde a lei
-// põe cada atividade (LC 123/2006, art. 18, §§ 4º, 4º-A, 5º-B a 5º-M, 20 e 20-A; Res. CGSN
-// 140/2018, arts. 25 e 35), conferidos no Planalto e no site da Receita em 03/11/2026. São
-// exemplos, não a lista completa: quem decide o anexo é a atividade descrita na lei.
-//
-// Os nomes ficam curtos para caber na lista do celular; a dica embaixo do campo explica.
-
-// Isenção ou redução dada pelo estado (ICMS) ou pelo município (ISS) às ME e EPP.
 const DO_ESTADO = ["isencao_icms", "reducao_icms"];
 const DO_MUNICIPIO = ["isencao_iss", "reducao_iss"];
 const MERCADORIAS = ["st_icms", "monofasico", "exportacao", ...DO_ESTADO];
 const SERVICOS = ["iss_retido", "exportacao", ...DO_MUNICIPIO];
 
-// As reduções pedem o percentual (as outras situações são só marcar).
 export const REDUCOES = { reducao_icms: "ICMS", reducao_iss: "ISS" };
 
-// Isenção e redução do mesmo imposto não andam juntas: marcar uma desmarca a outra.
 export const EXCLUSIVAS = {
   isencao_icms: "reducao_icms",
   reducao_icms: "isencao_icms",
@@ -96,7 +85,6 @@ export const TIPOS = [
   },
 ];
 
-// Nome e explicação de cada situação. O monofásico muda de nome em 2027 (CBS e IBS).
 export function opcao(codigo, ano) {
   const novas = ano >= 2027;
   const isencaoOuReducao = "LC 123/2006, art. 18, §§ 20 e 20-A; Res. CGSN 140/2018, art. 35";
@@ -145,15 +133,12 @@ export function opcao(codigo, ano) {
   }[codigo];
 }
 
-// As situações que valem para o tipo no ano (o IPI mantido só existe a partir de 2027).
 export function opcoesDoTipo(tipo, ano) {
   const encontrado = TIPOS.find((item) => item.valor === tipo);
   if (!encontrado) return [];
   return encontrado.opcoes.filter((codigo) => codigo !== "ipi_mantido" || ano >= 2027);
 }
 
-// Marca ou desmarca uma situação; marcar a isenção desmarca a redução do mesmo imposto (e o
-// contrário).
 export function marcarOpcao(opcoes, codigo, marcada) {
   const sem = opcoes.filter((item) => item !== codigo && (!marcada || item !== EXCLUSIVAS[codigo]));
   return marcada ? [...sem, codigo] : sem;

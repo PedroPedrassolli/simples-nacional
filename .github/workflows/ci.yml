@@ -1,12 +1,5 @@
-# Roda os testes e o lint a cada push na main e em todo pull request.
-#
-# As Actions estão fixadas pelo commit (o SHA), com a versão no comentário: uma tag
-# como "v7" pode ser movida para outro código, o SHA não. O Dependabot atualiza os
-# dois juntos (ver .github/dependabot.yml).
 name: CI
 
-# Roda em todo PR, inclusive nos que só mudam Markdown: o repositório é público
-# (minutos ilimitados) e o merge automático espera sempre a CI do commit.
 on:
   push:
     branches: [main]
@@ -15,15 +8,11 @@ on:
 permissions:
   contents: read
 
-# Num PR, um push novo cancela a execução anterior. Na main, cada commit termina
-# a sua (o histórico da main fica com o resultado de todos).
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Confere a sintaxe dos workflows (o actionlint também passa o shellcheck nos
-  # trechos "run:") e os scripts de .github/scripts e scripts/.
   workflows:
     name: Workflows (actionlint)
     runs-on: ubuntu-24.04
@@ -33,8 +22,6 @@ jobs:
         with:
           persist-credentials: false
 
-      # O SHA256 vem do arquivo de checksums da release do actionlint. Se o download
-      # vier diferente (arquivo trocado ou corrompido), o job para antes de rodar.
       - name: actionlint
         env:
           VERSION: 1.7.12
@@ -44,8 +31,6 @@ jobs:
             "https://github.com/rhysd/actionlint/releases/download/v$VERSION/actionlint_${VERSION}_linux_amd64.tar.gz"
           echo "$SHA256  actionlint.tar.gz" | sha256sum --check --quiet
           tar xzf actionlint.tar.gz actionlint
-          # Cada problema vira uma anotação no PR, com arquivo e linha.
-          # (As aspas simples são de propósito: o $err é do template do actionlint.)
           # shellcheck disable=SC2016
           format='{{range $err := .}}::error file={{$err.Filepath}},line={{$err.Line}},col={{$err.Column}}::{{$err.Message}}
           {{end}}'
@@ -54,8 +39,6 @@ jobs:
             exit 1
           fi
 
-      # O shellcheck já vem instalado no runner do Ubuntu. Cada problema vira uma
-      # anotação no PR ("arquivo:linha:coluna: nível: mensagem" → "::error ...").
       - name: shellcheck
         run: |
           if ! problems=$(shellcheck --format=gcc .github/scripts/*.sh scripts/*.sh); then
@@ -63,7 +46,6 @@ jobs:
             exit 1
           fi
 
-  # A regra do Simples (lib/), as tabelas (data/) e a função da Vercel (api/).
   ruby:
     name: Ruby (testes e RuboCop)
     runs-on: ubuntu-24.04
@@ -73,18 +55,15 @@ jobs:
         with:
           persist-credentials: false
 
-      # Sem "ruby-version": a Action lê o .ruby-version.
       - uses: ruby/setup-ruby@dded702b094698505298fa97dd589e6cd7f0db38 # v1.347.0
         with:
           bundler-cache: true
 
-      # A Vercel lê a versão do Gemfile; a CI, do .ruby-version. Os dois precisam bater.
       - name: Mesma versão do Ruby na CI e na Vercel
         run: |
           grep -q "^ruby \"~> $(cat .ruby-version).0\"$" Gemfile ||
             { echo "::error file=Gemfile::A linha ruby do Gemfile não bate com o .ruby-version"; exit 1; }
 
-      # O mínimo de 100% é cobrado pelo test/test_helper.rb.
       - name: Testes
         run: bundle exec rake test
 
@@ -93,11 +72,9 @@ jobs:
           line=$(ruby -rjson -e 'puts JSON.parse(File.read("coverage/.last_run.json")).dig("result", "line")')
           echo "::notice title=Cobertura::${line}% das linhas executadas pelos testes"
 
-      # O formato "github" transforma cada problema numa anotação no PR, com arquivo e linha.
       - name: RuboCop
         run: bundle exec rubocop --format github
 
-  # A página (web/): React + Vite, build estático.
   web:
     name: Página (React)
     runs-on: ubuntu-24.04
@@ -116,11 +93,9 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
 
-      # Instala exatamente as versões do package-lock.json.
       - name: Instalar dependências
         run: npm ci
 
-      # Funções puras do formulário (src/*.test.js).
       - name: Testes (node --test)
         run: npm test
 
@@ -130,8 +105,6 @@ jobs:
       - name: Formatação (Prettier)
         run: npm run format:check
 
-      # Só dependências que vão para o site (sem as de desenvolvimento) e só nível alto,
-      # para a CI não ficar vermelha por avisos que não chegam ao visitante.
       - name: Vulnerabilidades nos pacotes
         run: npm audit --omit=dev --audit-level=high
 
@@ -147,7 +120,6 @@ jobs:
       - name: Instalar o Chromium do Playwright
         run: npx playwright install chromium
 
-      # Acessibilidade (axe, temas claro e escuro), 320 px sem rolagem lateral e textos.
       - name: Testes no navegador (Playwright)
         run: npm run test:e2e
 
@@ -159,12 +131,9 @@ jobs:
           name: playwright-report
           path: web/test-results
 
-      # Mede o build (web/dist) servido localmente, 3 vezes. Falha com acessibilidade, boas
-      # práticas ou SEO abaixo de 100, ou desempenho abaixo de 95 (ver web/lighthouserc.json).
       - name: Lighthouse
         run: npx --yes @lhci/cli@0.15.1 autorun
 
-      # As notas e o que ficou abaixo da nota máxima viram anotações no PR.
       - name: Notas do Lighthouse
         if: always()
         run: |
