@@ -126,6 +126,9 @@ jobs:
       contains(github.event.branches.*.name, 'main')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
     concurrency:
       group: deploy-failed
       cancel-in-progress: false
