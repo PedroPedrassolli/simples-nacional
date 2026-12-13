@@ -484,7 +484,7 @@ As prévias (branches que não são a main) já vêm desligadas pelo git.deploym
 
 - `def carregar_api(nome)`: Cada arquivo de api/ define um Handler no topo (é o que a Vercel procura). Para dois deles conviverem nos testes, cada um é carregado dentro de um módulo próprio: API = carregar_api("calcular")  →  API::Handler, API::CalcularApi Cada arquivo é carregado uma vez só: carregar de novo zera a cobertura dele.
 
-## `web/e2e/pagina.spec.js`
+## `web/e2e/pagina.spec.ts`
 
 - `const fixture = (nome) => JSON.parse(fs.readFileSync(new URL(`fixtures/${nome}`, import.me`: A API é simulada com respostas reais guardadas em e2e/fixtures/ (o teste test/fixtures_da_pagina_test.rb confere que elas continuam iguais às da API).
 
@@ -568,7 +568,7 @@ As prévias (branches que não são a main) já vêm desligadas pelo git.deploym
 
 - `const texto = document.createRange();`: A posição do texto "%" (e não da caixa do span, que inclui o espaço interno).
 
-## `web/e2e/visual.spec.js`
+## `web/e2e/visual.spec.ts`
 
 - `const fixture = (nome) => JSON.parse(fs.readFileSync(new URL(`fixtures/${nome}`, import.me`: Testes visuais: comparam a página com as imagens em e2e/visual.spec.js-snapshots/. As imagens dependem do sistema e do navegador, então são geradas na CI (Linux) pelo workflow visual-update.yml. Mudou o visual de propósito? Rode o workflow no PR e confira as imagens.
 
@@ -580,7 +580,7 @@ As prévias (branches que não são a main) já vêm desligadas pelo git.deploym
 
 - `"no-unused-vars": ["error", { varsIgnorePattern: "^[A-Z_]", argsIgnorePattern: "^[A-Z_]" }`: Componentes (nomes com maiúscula) usados só no JSX contam como usados, inclusive quando chegam como parâmetro, ex.: { as: Tag }.
 
-## `web/playwright.config.js`
+## `web/playwright.config.ts`
 
 - `export default defineConfig({`: Testes no navegador de verdade (Chromium), contra o build de produção da página. Rode "npm run build" antes: o servidor abaixo só serve a pasta dist.
 
@@ -591,7 +591,7 @@ As prévias (branches que não são a main) já vêm desligadas pelo git.deploym
 - As fontes começam a baixar junto com o HTML (`preload`). Com o `font-display: optional` do `estilo.css`, a página não troca de fonte depois de aparecer: a troca empurrava a calculadora para baixo (CLS de 0,103 no Lighthouse da CI).
 - O tema salvo (claro ou escuro) é aplicado antes de pintar a página pelo `public/theme.js`.
 - O `canonical` aponta para o endereço principal (o automático da Vercel é protegido), e as meta tags de Open Graph dão a prévia do link no WhatsApp, Slack e LinkedIn.
-- No build, o marcador `<!--app-->` vira o HTML da página (`scripts/prerender.mjs`).
+- No build, o marcador `<!--app-->` vira o HTML da página (`scripts/prerender.ts`).
 
 ## `web/public/theme.js`
 
@@ -599,7 +599,7 @@ As prévias (branches que não são a main) já vêm desligadas pelo git.deploym
 
 - `}`: Navegação privada pode bloquear o localStorage; seguimos com o tema escuro.
 
-## `web/scripts/lighthouse-summary.mjs`
+## `web/scripts/lighthouse-summary.ts`
 
 - `import fs from "node:fs";`: Mostra as notas do Lighthouse como anotações no GitHub (aparecem no PR). Lê o resumo gerado pelo `lhci autorun` em lighthouse-report/manifest.json e, do relatório completo da execução representativa, lista as auditorias que não tiraram nota máxima (é por elas que se chega aos 100).
 
@@ -609,31 +609,31 @@ As prévias (branches que não são a main) já vêm desligadas pelo git.deploym
 
 - `const shifts = report.audits["layout-shifts"]?.details?.items ?? [];`: O que se mexeu na tela durante o carregamento (CLS) e por quê (fonte, imagem sem tamanho, conteúdo inserido...). Sem isso, um CLS ruim na CI é difícil de reproduzir.
 
-## `web/scripts/prerender.mjs`
+## `web/scripts/prerender.ts`
 
-- `import fs from "node:fs";`: Último passo do "npm run build": troca o marcador <!--app--> do dist/index.html pelo HTML da página, gerado pelo React (src/prerender.jsx, compilado em dist-ssr/).
+- `import fs from "node:fs";`: Último passo do "npm run build": troca o marcador <!--app--> do dist/index.html pelo HTML da página, gerado pelo React (src/prerender.tsx, compilado em dist-ssr/).
 
 Por quê: sem isso, o formulário só aparece depois que o JavaScript carrega e empurra o resto da página para baixo (o Lighthouse mede isso como "layout shift"). Com o HTML pronto, a página aparece inteira de uma vez e o React só liga os eventos.
 
 - `fs.rmSync(new URL("../dist-ssr", import.meta.url), { recursive: true, force: true });`: A versão para Node só serve para gerar o HTML: não vai para o site.
 
-## `web/src/Anteriores.jsx`
+## `web/src/Anteriores.tsx`
 
 - `export default function Anteriores(props) {`: Os meses antes do mês de apuração: as somas (RBT12, folha) ou o mês a mês, e os campos opcionais do sublimite.
 
 - `function MesAMes({ valores, erros, aoMudar, resumo }) {`: Uma linha por mês, com a receita (e a exportação e a folha, quando fazem diferença). A soma aparece embaixo enquanto a pessoa digita.
 
-## `web/src/App.jsx`
+## `web/src/App.tsx`
 
-- `export default function App() {`: A página inteira, no mesmo padrão visual do portfólio: cabeçalho fixo com a marca e o botão de tema, abertura (hero), seções com título grande e rodapé com o lema. No build ela vira HTML pronto (scripts/prerender.mjs), e o React só assume os eventos no navegador: o texto aparece antes do JavaScript e nada pula de lugar.
+- `export default function App() {`: A página inteira, no mesmo padrão visual do portfólio: cabeçalho fixo com a marca e o botão de tema, abertura (hero), seções com título grande e rodapé com o lema. No build ela vira HTML pronto (scripts/prerender.ts), e o React só assume os eventos no navegador: o texto aparece antes do JavaScript e nada pula de lugar.
 
 - `function Cabecalho() {`: Cabeçalho fixo, como o do portfólio: a marca leva ao portfólio, o menu leva às partes desta página (só no computador) e os botões ficam à direita.
 
-- `function Secao({ id, titulo, descricao, children }) {`: Seção com título grande e descrição, como as do portfólio (Section.jsx).
+- `function Secao({ id, titulo, descricao, children }) {`: Seção com título grande e descrição, como as do portfólio (Section.tsx).
 
 - `function Aviso() {`: O que a calculadora faz e o que ela não faz. Ela faz a mesma apuração do PGDAS-D para os casos mais comuns, mas quem gera a guia é o PGDAS-D (ou o PGMEI), e os casos da lista de baixo pedem um contador.
 
-## `web/src/Calculadora.jsx`
+## `web/src/Calculadora.tsx`
 
 - `const EXEMPLO_DO_MEI = {`: Um MEI fictício de comércio, para o botão "Usar um exemplo" quando o MEI está escolhido.
 
@@ -667,17 +667,17 @@ Por quê: sem isso, o formulário só aparece depois que o JavaScript carrega e 
 
 - `function ComoFunciona({ carregando, mei }) {`: A guia "em branco" antes do primeiro cálculo (e enquanto a API responde): diz onde o resultado vai aparecer e resume a conta.
 
-## `web/src/CamposDoMei.jsx`
+## `web/src/CamposDoMei.tsx`
 
 - `export default function CamposDoMei({ valores, erros, aoMudar }) {`: Os campos do MEI: a atividade (diz se paga ICMS, ISS ou os dois), o transportador de cargas, o início no próprio ano (o limite fica proporcional), a receita do ano (para conferir o limite) e o salário mínimo quando o decreto do ano ainda não está na calculadora.
 
-## `web/src/CamposExtras.jsx`
+## `web/src/CamposDeValorFixo.tsx` e `web/src/CampoDePagamento.tsx`
 
 - `export function CamposDeValorFixo({ valores, erros, aoMudar, aberto, aoAlternar }) {`: ICMS ou ISS em valor fixo: o estado ou o município pode cobrar um valor por mês das ME com receita de até R$ 360.000,00 no ano anterior (LC 123/2006, art. 18, §§ 18 e 18-A; Res. CGSN 140/2018, art. 33). Com o valor informado, o imposto sai do percentual e o valor entra no DAS.
 
 - `export function CampoDePagamento({ valores, erros, aoMudar, aberto, aoAlternar }) {`: A data do pagamento, para a multa e os juros do DAS pago depois do vencimento (Lei 9.430/1996, art. 61; Res. CGSN 140/2018, art. 40).
 
-## `web/src/CamposForaDoDas.jsx`
+## `web/src/CamposForaDoDas.tsx`
 
 - `const ROTULOS = {`: Os nomes que aparecem na tela. Cada grupo é um fieldset com o nome do tributo na legenda, então o campo pode ter um nome curto (o leitor de tela lê a legenda junto). Os nomes completos, para a memória de cálculo, ficam em ROTULOS_DE_FORA (formulario.js).
 
@@ -685,13 +685,13 @@ Por quê: sem isso, o formulário só aparece depois que o JavaScript carrega e 
 
 - `function Grupo({ titulo, dica, children }) {`: Um tributo: legenda, explicação e os campos lado a lado quando cabem.
 
-## `web/src/ConsultaCnpj.jsx`
+## `web/src/ConsultaCnpj.tsx`
 
 - `export default function ConsultaCnpj() {`: Consulta opcional: mostra a empresa, o CNAE principal e a situação no Simples. Não muda a conta; serve para ajudar a escolher o anexo.
 
 - `autoCapitalize="characters"`: O CNPJ novo pode ter letras (Receita Federal, desde julho de 2026), por isso o teclado é o de texto, em maiúsculas e sem corretor ortográfico.
 
-## `web/src/MemoriaDeCalculo.jsx`
+## `web/src/MemoriaDeCalculo.tsx`
 
 - `export default function MemoriaDeCalculo({ resultado, entradas }) {`: A memória de cálculo: só aparece na impressão (o navegador salva em PDF pelo mesmo botão). Junta o que a pessoa informou, o resultado e a conta inteira, com a base legal, para guardar junto com a guia ou levar ao contador. A tela usa os componentes do resultado; aqui tudo fica aberto e em ordem, sem botões.
 
@@ -701,13 +701,13 @@ Por quê: sem isso, o formulário só aparece depois que o JavaScript carrega e 
 
 - `function MesAMes({ entradas }) {`: O mês a mês informado, uma linha por mês (exportação e folha só quando fazem diferença).
 
-## `web/src/Receitas.jsx`
+## `web/src/Receitas.tsx`
 
 - `export default function Receitas({ receitas, ano, erros, aoMudar }) {`: As receitas do mês, uma por atividade (a segregação do PGDAS-D). Quem tem uma atividade só preenche uma linha; "Adicionar outra receita" abre mais uma.
 
 - `const [aberto, setAberto] = useState(marcadas.length > 0);`: A parte das situações abre sozinha quando já tem alguma marcada (o exemplo, por exemplo).
 
-## `web/src/Resultado.jsx`
+## `web/src/Resultado.tsx`, `Atraso.tsx`, `Tributos.tsx`, `ContaPassoAPasso.tsx` e `passos.ts`
 
 - `export default function Resultado({ resultado, refTitulo, desatualizado }) {`: O resultado com cara de guia: o DAS em destaque, um "picote" e, embaixo, o resumo, as receitas, a divisão entre os tributos e o que fica fora do DAS. A conta passo a passo fica em ContaPassoAPasso, em largura total, para não esticar só esta coluna quando abre.
 
@@ -727,11 +727,11 @@ Por quê: sem isso, o formulário só aparece depois que o JavaScript carrega e 
 
 - `function Barra({ parte, total }) {`: Barra com a parte do tributo no DAS. É um SVG (a largura vai num atributo) porque a CSP da página não deixa usar style inline. O leitor de tela pula: o valor está na tabela.
 
-## `web/src/ResultadoDoMei.jsx`
+## `web/src/ResultadoDoMei.tsx`
 
 - `export default function ResultadoDoMei({ resultado, refTitulo, desatualizado }) {`: O resultado do MEI, no mesmo formato de guia do Simples: o DAS fixo em destaque, os valores de cada tributo, o limite do ano (com a receita informada) e o atraso. A conta explicada fica em ContaPassoAPasso, como no Simples.
 
-## `web/src/api.js`
+## `web/src/api.ts`
 
 - `const TEMPO_LIMITE = 15_000;`: Sem resposta em 15 s (rede ruim, função travada), a página desiste e mostra a mensagem de erro, em vez de deixar o botão em "Calculando…" para sempre.
 
@@ -741,11 +741,11 @@ Por quê: sem isso, o formulário só aparece depois que o JavaScript carrega e 
 
 - `export async function consultarCnpj(cnpj) {`: Consulta opcional de CNPJ (api/cnpj.rb). Devolve { empresa } ou { erro }.
 
-## `web/src/api.test.js`
+## `web/src/api.test.ts`
 
 - `function semResposta(t) {`: Simula uma função que nunca responde: o fetch só termina quando o sinal de tempo limite dispara. O AbortSignal.timeout de verdade levaria 15 s; aqui ele já vem disparado, e o teste confere que a página pediu 15 s.
 
-## `web/src/atividades.js`
+## `web/src/atividades.ts`
 
 - `const DO_ESTADO = ["isencao_icms", "reducao_icms"];`: Os tipos de receita do formulário (a segregação do PGDAS-D) e as situações de cada um. Os códigos são os da API (lib/simples_nacional/atividades.rb); os textos resumem onde a lei põe cada atividade (LC 123/2006, art. 18, §§ 4º, 4º-A, 5º-B a 5º-M, 20 e 20-A; Res. CGSN 140/2018, arts. 25 e 35), conferidos no Planalto e no site da Receita em 03/11/2026. São exemplos, não a lista completa: quem decide o anexo é a atividade descrita na lei.
 
@@ -763,7 +763,7 @@ Os nomes ficam curtos para caber na lista do celular; a dica embaixo do campo ex
 
 - `export function marcarOpcao(opcoes, codigo, marcada) {`: Marca ou desmarca uma situação; marcar a isenção desmarca a redução do mesmo imposto (e o contrário).
 
-## `web/src/atividades.test.js`
+## `web/src/atividades.test.ts`
 
 - `const RUBY = fs.readFileSync(`: Os códigos do formulário precisam ser os mesmos da API (lib/simples_nacional/atividades.rb).
 
@@ -771,7 +771,7 @@ Os nomes ficam curtos para caber na lista do celular; a dica embaixo do campo ex
 
 - `assert.deepEqual(marcarOpcao(["isencao_icms"], "reducao_iss", true), [`: Imposto diferente: as duas ficam.
 
-## `web/src/campos.jsx`
+## `web/src/campos/` (um componente por arquivo)
 
 - `export function Etapa({ titulo, children, dica }) {`: Peças do formulário. Cada campo liga a dica e a mensagem de erro ao próprio campo (aria-describedby), para o leitor de tela ler as duas junto com o rótulo.
 
@@ -923,7 +923,7 @@ Os nomes ficam curtos para caber na lista do celular; a dica embaixo do campo ex
 
 - `@media (prefers-reduced-motion: reduce) {`: Respeita quem pediu ao sistema para reduzir animações.
 
-## `web/src/formulario.js`
+## `web/src/formulario.ts`
 
 - `import { opcoesDoTipo, REDUCOES } from "./atividades.js";`: O estado do formulário e a conferência antes de chamar a API (funções puras, testadas com node --test). A regra fica na API: aqui só se confere o formato e se monta a URL.
 
@@ -975,7 +975,7 @@ Os nomes ficam curtos para caber na lista do celular; a dica embaixo do campo ex
 
 - `function valorDeFora(nome, texto) {`: "3,5" → "3,5%" (alíquotas e RAT), "1,5" → "1,5" (FAP), "8000" → "R$ 8.000,00" (o resto).
 
-## `web/src/formulario.test.js`
+## `web/src/formulario.test.ts`
 
 - `function formulario(mudancas = {}) {`: Um formulário preenchido, com o que cada teste mudar por cima.
 
@@ -989,17 +989,17 @@ Os nomes ficam curtos para caber na lista do celular; a dica embaixo do campo ex
 
 - `const semExportacao = conferir(formulario({ periodo: "2026-10", receita_ano_exportacao: "1`: Sem exportação, o campo não aparece e não vai.
 
-## `web/src/icones.jsx`
+## `web/src/Icone.tsx`
 
-- `function Icone({ children, tamanho = 16 }) {`: Ícones em SVG, os mesmos do portfólio (src/components/icons.jsx), sem biblioteca. São decorativos (aria-hidden): o texto ou o aria-label ao lado é que descreve a ação.
+- `function Icone({ children, tamanho = 16 }) {`: Ícones em SVG, os mesmos do portfólio (src/components/Icon.tsx), sem biblioteca. São decorativos (aria-hidden): o texto ou o aria-label ao lado é que descreve a ação.
 
-## `web/src/main.jsx`
+## `web/src/main.tsx`
 
 - `import "./estilo.css";`: As fontes (Geist) ficam em public/fontes/ e são declaradas no estilo.css.
 
 - `if (raiz.firstElementChild) {`: No site publicado, o HTML da página já vem pronto (pré-renderizado no build): o React só "hidrata", ligando os eventos sem redesenhar nada. Em "npm run dev" não há pré-renderização, e o React desenha a página do zero.
 
-## `web/src/mei.js`
+## `web/src/mei.ts`
 
 - `import { conferirMes, conferirPagamento, opcional } from "./formulario.js";`: O formulário do MEI (funções puras, testadas com node --test). O DAS do MEI tem valor fixo por mês: a API (lib/simples_nacional/mei.rb) faz a conta; aqui só a conferência e a URL.
 
@@ -1011,11 +1011,11 @@ Os nomes ficam curtos para caber na lista do celular; a dica embaixo do campo ex
 
 - `export function linhasDaMemoriaDoMei(valores) {`: Os dados informados, para a memória de cálculo do MEI.
 
-## `web/src/mei.test.js`
+## `web/src/mei.test.ts`
 
 - `function formulario(mei = {}, mudancas = {}) {`: Um MEI preenchido, com o que cada teste mudar por cima.
 
-## `web/src/periodos.js`
+## `web/src/periodos.ts`
 
 - `import { nomeDoMes, paraApi } from "./valores.js";`: Os meses do formulário e o que muda de um ano para o outro. A regra fica na API (lib/simples_nacional/regras.rb); aqui só os textos e quais campos mostrar.
 
@@ -1043,7 +1043,7 @@ Os nomes ficam curtos para caber na lista do celular; a dica embaixo do campo ex
 
 - `function textoDoMesAnterior(periodo, inicio) {`: A partir de 2027 a RBT12 não tem o mês anterior: ele é pedido à parte (para a receita do ano e o sublimite), menos em janeiro e no 1º mês de atividade.
 
-## `web/src/periodos.test.js`
+## `web/src/periodos.test.ts`
 
 - `const novos = mesesDoHistorico("2027-03");`: A partir de 2027: os 12 da RBT12 e o mês anterior.
 
@@ -1057,11 +1057,11 @@ Os nomes ficam curtos para caber na lista do celular; a dica embaixo do campo ex
 
 - `assert.equal(podePassarDoSublimite({ ...base, periodo: "2026-01", rbt12: "9.000.000" }), f`: Janeiro, início no ano e mês a mês não têm o campo da receita do ano.
 
-## `web/src/prerender.jsx`
+## `web/src/prerender.tsx`
 
-- `export function render() {`: Usado só no build (scripts/prerender.mjs): gera o HTML da página para ir dentro do index.html. Precisa ser igual ao que o main.jsx desenha, para o React só hidratar.
+- `export function render() {`: Usado só no build (scripts/prerender.ts): gera o HTML da página para ir dentro do index.html. Precisa ser igual ao que o main.tsx desenha, para o React só hidratar.
 
-## `web/src/tema.js`
+## `web/src/tema.ts`
 
 - `const ouvintes = new Set();`: Tema claro ou escuro, como no portfólio. O public/theme.js já aplicou o tema salvo no <html> antes de a página aparecer; aqui o botão só lê e troca.
 
@@ -1069,7 +1069,7 @@ useSyncExternalStore porque o HTML vem pré-renderizado sem saber o tema (no bui
 
 - `}`: Sem localStorage (ex.: navegação privada) o tema vale só para esta visita.
 
-## `web/src/valores.js`
+## `web/src/valores.ts`
 
 - `export function paraApi(texto) {`: Funções puras de texto e número (sem React), testadas com node --test.
 
@@ -1095,11 +1095,11 @@ useSyncExternalStore porque o HTML vem pré-renderizado sem saber o tema (no bui
 
 - `export function textoSimples({ optante, desde, excluida_em }) {`: Frase sobre o Simples na consulta de CNPJ, a partir do que a API devolveu.
 
-## `web/src/valores.test.js`
+## `web/src/valores.test.ts`
 
 - `assert.equal(formatarReais("abc"), "abc");`: O que não é valor fica como está, para a conferência apontar.
 
-## `web/vite.config.js`
+## `web/vite.config.ts`
 
 - `export default defineConfig({`: A página é estática: o build vai para web/dist, que a Vercel publica (ver "outputDirectory" no vercel.json).
 
