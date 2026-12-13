@@ -5,8 +5,7 @@ on:
     - cron: "23 10 3 * *"
   workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: selic
@@ -17,8 +16,12 @@ jobs:
     name: Atualizar a Selic
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
@@ -42,6 +45,8 @@ jobs:
         run: bundle exec rake test
 
       - name: Commit na main
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if git diff --quiet -I '^conferido_em:' data/selic.yml; then
             echo "::notice title=Selic::Nenhum mês novo publicado; nada a fazer."
@@ -52,5 +57,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/selic.yml
           git commit -m "Atualiza a Selic até $ultimo"
-          git push origin HEAD:main
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
           echo "::notice title=Selic::data/selic.yml atualizado até $ultimo"

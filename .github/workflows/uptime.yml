@@ -6,9 +6,7 @@ on:
   workflow_dispatch:
   status:
 
-permissions:
-  contents: read
-  issues: write
+permissions: {}
 
 env:
   SITE: https://simples-nacional-br.vercel.app
@@ -22,6 +20,9 @@ jobs:
        contains(github.event.branches.*.name, 'main'))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
     concurrency:
       group: uptime
       cancel-in-progress: false
@@ -64,7 +65,7 @@ jobs:
           expect "/api/cnpj?cnpj=11222333000180" 400 "CNPJ inválido"
 
           headers=$(curl --silent --max-time 30 --head "$SITE/" || true)
-          for header in content-security-policy strict-transport-security x-content-type-options cross-origin-opener-policy; do
+          for header in content-security-policy strict-transport-security x-content-type-options x-frame-options cross-origin-opener-policy; do
             grep -qi "^$header:" <<<"$headers" || problems+="- \`/\`: sem o cabeçalho $header"$'\n'
           done
 
