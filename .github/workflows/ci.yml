@@ -39,6 +39,11 @@ jobs:
             exit 1
           fi
 
+      - name: zizmor
+        env:
+          VERSION: 1.32.0
+        run: pipx run "zizmor==$VERSION" --offline --min-severity medium --format github .github/workflows
+
       - name: shellcheck
         run: |
           if ! problems=$(shellcheck --format=gcc .github/scripts/*.sh scripts/*.sh); then

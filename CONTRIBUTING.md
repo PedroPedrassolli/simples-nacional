@@ -116,6 +116,13 @@ opcionais na hora certa; um teste confere que ele bate com o YAML.
   `auto-merge.yml`, abra o PR como rascunho: até o merge, quem decide é a versão antiga.
 - As Actions dos workflows ficam fixadas pelo commit (SHA), com a versão num comentário.
   Não troque por `@v7`: uma tag pode ser movida para outro código. O Dependabot atualiza.
+- O zizmor confere a segurança dos workflows na CI. O token só lê o código (`contents: read`);
+  quem precisa de mais pede no próprio job, com `permissions: {}` no topo do arquivo. O
+  `checkout` não guarda o token (`persist-credentials: false`): quem faz commit passa o token
+  só no `git push`. Os dois
+  avisos ignorados (`workflow_run` no Auto-merge e `issue_comment` no Rodapé) são de propósito:
+  nenhum dos dois roda código do PR.
+- Segredos: [docs/SEGREDOS.md](docs/SEGREDOS.md). Falha de segurança: [SECURITY.md](SECURITY.md).
 - A página é pré-renderizada no build (`web/scripts/prerender.mjs`): o HTML já sai pronto e o
   React só hidrata. O primeiro desenho do `App` precisa ser igual no build e no navegador:
   nada de `window`, data atual ou número aleatório durante o render (use `useEffect`).
@@ -138,6 +145,9 @@ opcionais na hora certa; um teste confere que ele bate com o YAML.
   preload do `index.html`), senão quem já visitou continua com a antiga.
 - A CSP da página não permite `style` inline. Largura que depende de dado (as barras da
   divisão do DAS) vai como atributo de SVG, não como `style={{ width }}`.
+- A CSP também exige Trusted Types (`require-trusted-types-for 'script'`, sem nenhuma
+  política): `innerHTML`, `insertAdjacentHTML`, `document.write` e `script.src` com texto
+  quebram a página no navegador. Monte o HTML com o React ou com `textContent`.
 - Os tipos de receita e as situações especiais do formulário (`web/src/atividades.js`) resumem
   o art. 18 da LC 123/2006 e o art. 25 da Res. CGSN 140/2018, com a data em que foram
   conferidos. Os códigos são os de `lib/simples_nacional/atividades.rb` (um teste confere).
