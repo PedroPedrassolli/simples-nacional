@@ -1,9 +1,6 @@
 import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 
-// Testes visuais: comparam a página com as imagens em e2e/visual.spec.js-snapshots/. As
-// imagens dependem do sistema e do navegador, então são geradas na CI (Linux) pelo workflow
-// visual-update.yml. Mudou o visual de propósito? Rode o workflow no PR e confira as imagens.
 const fixture = (nome) => JSON.parse(fs.readFileSync(new URL(`fixtures/${nome}`, import.meta.url)));
 const VARIAS = fixture("varias-receitas.json");
 const ANEXO_4 = fixture("anexo-4.json");
@@ -17,8 +14,6 @@ const OPCOES = {
   stylePath: new URL("visual.css", import.meta.url).pathname,
 };
 
-// Abre a página no tema pedido, com a data fixa (a memória de cálculo mostra o dia) e a
-// fonte já carregada: com font-display: optional, a 1ª visita pode desenhar a fonte reserva.
 async function abrir(page, tema, resposta) {
   await page.clock.setFixedTime(new Date("2026-11-02T12:00:00-03:00"));
   await page.addInitScript((escolhido) => localStorage.setItem("theme", escolhido), tema);
@@ -84,7 +79,6 @@ test.describe("no celular", () => {
   });
 });
 
-// Os campos de fora do DAS abertos, com todos os grupos (2027, Anexo IV e regime regular).
 async function foraDoDasAberto(page) {
   await page.getByLabel("Mês de apuração").selectOption("03");
   await page.getByLabel("Ano de apuração").selectOption("2027");

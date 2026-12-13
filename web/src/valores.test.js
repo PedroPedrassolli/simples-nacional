@@ -53,7 +53,6 @@ test("formata o valor do jeito brasileiro ao sair do campo", () => {
   assert.equal(formatarReais("R$ 4.800.000,5"), "4.800.000,50");
   assert.equal(formatarReais("0,5"), "0,50");
   assert.equal(formatarReais("999"), "999,00");
-  // O que não é valor fica como está, para a conferência apontar.
   assert.equal(formatarReais("abc"), "abc");
   assert.equal(formatarReais(""), "");
 });

@@ -51,10 +51,8 @@ test("lista os meses de início possíveis: 12 em 2026 e 13 a partir de 2027", (
 test("lista os meses do mês a mês, do mais antigo ao mais novo", () => {
   const meses = mesesDoHistorico("2026-03");
   assert.deepEqual([meses.length, meses[0], meses[11]], [12, "2025-03", "2026-02"]);
-  // A partir de 2027: os 12 da RBT12 e o mês anterior.
   const novos = mesesDoHistorico("2027-03");
   assert.deepEqual([novos.length, novos[0], novos[12]], [13, "2026-02", "2027-02"]);
-  // Sem os meses antes do início.
   assert.deepEqual(mesesDoHistorico("2026-03", "2026-01"), ["2026-01", "2026-02"]);
   assert.deepEqual(mesesDoHistorico(""), []);
 });
@@ -101,9 +99,7 @@ test("mostra os campos do sublimite só quando fazem sentido", () => {
     [textosDosCampos("2026-03", "").receitaAno, textosDosCampos("2026-03", "").receitaAnoAnterior],
     ["Receita bruta de 2026 até o mês anterior", "Receita bruta de 2025"],
   );
-  // Janeiro: não há meses antes no ano.
   assert.equal(textosDosCampos("2026-01", "").receitaAno, null);
-  // Começou no próprio ano: não há receita do ano anterior.
   const noAno = textosDosCampos("2026-08", "2026-06");
   assert.deepEqual([noAno.receitaAno, noAno.receitaAnoAnterior], [null, null]);
   assert.equal(textosDosCampos("", "").receitaAno, null);
@@ -121,12 +117,10 @@ test("percebe quando a receita do ano pode passar do sublimite", () => {
     podePassarDoSublimite({ ...base, receitas: [novaReceita(1, "revenda", "100.000,01")] }),
     true,
   );
-  // A partir de 2027 o mês anterior também conta.
   assert.equal(
     podePassarDoSublimite({ ...base, periodo: "2027-10", receita_mes_anterior: "1" }),
     true,
   );
-  // Janeiro, início no ano e mês a mês não têm o campo da receita do ano.
   assert.equal(podePassarDoSublimite({ ...base, periodo: "2026-01", rbt12: "9.000.000" }), false);
   assert.equal(podePassarDoSublimite({ ...base, inicio: "2026-02", rbt12: "9.000.000" }), false);
   assert.equal(podePassarDoSublimite({ ...base, modo: "meses", rbt12: "9.000.000" }), false);

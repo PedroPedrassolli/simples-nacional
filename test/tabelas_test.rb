@@ -6,14 +6,11 @@ require "tmpdir"
 describe SimplesNacional::Tabelas do
   subject { SimplesNacional::Tabelas }
 
-  # Um anexo válido no formato do YAML, para montar arquivos de teste.
   let(:reparticao) { { "IRPJ" => "60.00", "ICMS" => "40.00" } }
   let(:faixas) do
     lista = %w[180000.00 360000.00 720000.00 1800000.00 3600000.00 4800000.00].map do |ate|
-      # dup: o mesmo Hash repetido vira um alias no YAML, que o safe_load recusa.
       { "ate" => ate, "aliquota" => "4.00", "deduzir" => "0.00", "reparticao" => reparticao.dup }
     end
-    # Na 6ª faixa não entra ICMS nem ISS.
     lista.last["reparticao"] = { "IRPJ" => "100.00" }
     lista
   end
@@ -23,7 +20,6 @@ describe SimplesNacional::Tabelas do
       "faixas" => faixas }
   end
 
-  # Grava o conteúdo num YAML temporário e lê com a biblioteca.
   def ler(conteudo)
     Dir.mktmpdir do |pasta|
       arquivo = File.join(pasta, "anexo-teste.yml")
@@ -36,10 +32,8 @@ describe SimplesNacional::Tabelas do
     assert_raises(SimplesNacional::Tabelas::TabelaInvalida) { ler(conteudo) }.message
   end
 
-  # Alíquota efetiva (art. 18, § 1º-A): (RBT12 × alíquota nominal − parcela a deduzir) ÷ RBT12.
   def efetiva(faixa, rbt12) = ((rbt12 * faixa.aliquota) - faixa.deduzir) / rbt12
 
-  # 2026: LC 123/2006 na redação da LC 155/2016. 2027 e 2028: Anexos XVIII a XXII da LC 214/2025.
   {
     "2026" => ["https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm", Date.new(2018, 1, 1), %w[Cofins PIS/Pasep]],
     "2027-2028" => ["https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm", Date.new(2027, 1, 1), %w[CBS IBS]]
@@ -70,9 +64,6 @@ describe SimplesNacional::Tabelas do
         anexos.each_value { |anexo| assert_equal 0, anexo.faixas.first.deduzir }
       end
 
-      # Conferência da digitação que não depende de copiar a tabela de novo: nas bordas
-      # entre as faixas 1 a 5, a parcela a deduzir faz a alíquota efetiva ser a mesma dos
-      # dois lados. Da 5ª para a 6ª faixa a própria lei não segue essa regra.
       it "não deixa a alíquota efetiva saltar nas bordas entre as faixas 1 a 5" do
         anexos.each_value do |anexo|
           anexo.faixas.first(5).each_cons(2) do |faixa, proxima|
@@ -83,12 +74,10 @@ describe SimplesNacional::Tabelas do
       end
 
       it "guarda a alíquota como fração exata, já dividida por 100" do
-        # Anexo I, 2ª faixa: 7,30%.
         assert_equal Rational(73, 1000), anexos[1].faixas[1].aliquota
       end
 
       it "guarda a repartição dos tributos de cada faixa, somando 100%" do
-        # Anexo I, 1ª faixa: ICMS de 34,00%.
         assert_equal Rational(34, 100), anexos[1].faixas.first.reparticao["ICMS"]
         anexos.each_value do |anexo|
           anexo.faixas.each { |faixa| assert_equal 1, faixa.reparticao.values.sum, "Anexo #{anexo.numero}" }

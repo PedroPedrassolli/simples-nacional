@@ -6,8 +6,6 @@ import { paraApi, reais } from "./valores.js";
 
 const MAXIMO = 10;
 
-// As receitas do mês, uma por atividade (a segregação do PGDAS-D). Quem tem uma atividade
-// só preenche uma linha; "Adicionar outra receita" abre mais uma.
 export default function Receitas({ receitas, ano, erros, aoMudar }) {
   const soma = receitas.reduce((total, receita) => total + Number(paraApi(receita.valor) ?? 0), 0);
 
@@ -62,7 +60,6 @@ export default function Receitas({ receitas, ano, erros, aoMudar }) {
 function LinhaDaReceita({ receita, indice, total, ano, erros, aoMudar, aoRemover }) {
   const opcoes = opcoesDoTipo(receita.tipo, ano);
   const marcadas = receita.opcoes.filter((codigo) => opcoes.includes(codigo));
-  // A parte das situações abre sozinha quando já tem alguma marcada (o exemplo, por exemplo).
   const [aberto, setAberto] = useState(marcadas.length > 0);
   const numero = total > 1 ? ` ${indice + 1}` : "";
 

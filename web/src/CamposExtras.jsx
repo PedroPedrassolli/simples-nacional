@@ -1,8 +1,5 @@
 import { CampoData, CampoReais, Revelar } from "./campos.jsx";
 
-// ICMS ou ISS em valor fixo: o estado ou o município pode cobrar um valor por mês das ME com
-// receita de até R$ 360.000,00 no ano anterior (LC 123/2006, art. 18, §§ 18 e 18-A; Res. CGSN
-// 140/2018, art. 33). Com o valor informado, o imposto sai do percentual e o valor entra no DAS.
 export function CamposDeValorFixo({ valores, erros, aoMudar, aberto, aoAlternar }) {
   const campo = (nome, rotulo) => (
     <CampoReais
@@ -35,8 +32,6 @@ export function CamposDeValorFixo({ valores, erros, aoMudar, aberto, aoAlternar 
   );
 }
 
-// A data do pagamento, para a multa e os juros do DAS pago depois do vencimento (Lei
-// 9.430/1996, art. 61; Res. CGSN 140/2018, art. 40).
 export function CampoDePagamento({ valores, erros, aoMudar, aberto, aoAlternar }) {
   return (
     <Revelar

@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 module SimplesNacional
-  # Textos do mês que passou do sublimite (2026: percentual maior na parte acima dele; a partir
-  # de 2027: tudo pela alíquota normal até o impedimento).
   module PassoDoMajorado
     def self.texto(resultado, locais)
       dados = resultado.dados
@@ -29,7 +27,6 @@ module SimplesNacional
       "A parte da receita do mês #{onde}, #{Formato.reais(dados.interno.do_mes * situacao.fracao_sublimite)},"
     end
 
-    # "do ICMS: 3,9781%", ou, com mais de um anexo, "de cada um: ICMS 3,9781% (Anexo I), ...".
     def self.percentuais(resultado, locais)
       pares = pares(resultado, locais)
       return "do #{pares.first[0]}: #{percentual(pares.first)}" if pares.size == 1
@@ -38,7 +35,6 @@ module SimplesNacional
       "de cada um: #{Formato.juntar(textos)}"
     end
 
-    # [[imposto, número do anexo, percentual majorado], ...] das receitas do mercado interno.
     def self.pares(resultado, locais)
       tabelas = resultado.atividades.reject { |apurada| apurada.atividade.exportacao? }.map(&:tabela).uniq
       tabelas.flat_map do |tabela|
@@ -47,7 +43,6 @@ module SimplesNacional
       end
     end
 
-    # "3,9781%", ou "5,8658% (o ISS fica limitado a 5%)".
     def self.percentual((nome, _anexo, valor))
       texto = Formato.percentual(valor, 4)
       nome == "ISS" && valor > Reparticao::TETO_ISS ? "#{texto} (o ISS fica limitado a 5%)" : texto
@@ -56,7 +51,6 @@ module SimplesNacional
     private_class_method :saem, :parte, :percentuais, :pares, :percentual
   end
 
-  # O passo "Limite do Simples" (receita do ano acima de R$ 4.800.000,00) e o aviso da exportação.
   module PassoDoLimite
     FONTE = "LC 123/2006, art. 3º, §§ 9º, 9º-A, 10 e 12, e art. 18, §§ 16 e 16-A"
 
@@ -87,7 +81,6 @@ module SimplesNacional
         "#{13 - dados.inicio.month} = #{Formato.reais(dados.situacao.limite)}."
     end
 
-    # do_mes: a receita do mês no mercado (interno ou exportação); fracao: a parte acima do limite.
     def self.parte(dados, do_mes, fracao, nome = "receita")
       unless dados.regras.majora_excesso
         return "A partir de 2027, a receita acima do limite é tributada junto com o resto, pela alíquota normal, " \
@@ -116,7 +109,6 @@ module SimplesNacional
     SEM_A_EXPORTACAO_DO_ANO = "Sem a receita de exportação do ano até o mês anterior, a calculadora não confere " \
                               "esse limite."
 
-    # Limite extra da exportação: dentro, acima ou sem a receita do ano para conferir.
     def self.texto_da_exportacao(dados)
       situacao = dados.situacao_exportacao
       texto = "A receita de exportação tem RBT12 própria e um limite extra, igual ao do mercado interno " \
@@ -124,7 +116,6 @@ module SimplesNacional
       "#{texto} #{situacao.receita_ano.nil? ? SEM_A_EXPORTACAO_DO_ANO : conferencia_da_exportacao(dados, situacao)}"
     end
 
-    # Com a receita de exportação do ano: dentro ou acima do limite.
     def self.conferencia_da_exportacao(dados, situacao)
       do_mes = dados.exportacao.do_mes
       total = "Com este mês, a exportação do ano soma #{Formato.reais(situacao.receita_ano + do_mes)}"

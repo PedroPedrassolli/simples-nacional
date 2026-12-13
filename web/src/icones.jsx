@@ -1,6 +1,3 @@
-// Ícones em SVG, os mesmos do portfólio (src/components/icons.jsx), sem biblioteca.
-// São decorativos (aria-hidden): o texto ou o aria-label ao lado é que descreve a ação.
-
 function Icone({ children, tamanho = 16 }) {
   return (
     <svg

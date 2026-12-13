@@ -1,5 +1,4 @@
 AllCops:
-  # A mesma versão do Ruby da função da Vercel (ver Gemfile).
   TargetRubyVersion: 3.3
   NewCops: enable
   SuggestExtensions: false
@@ -7,16 +6,15 @@ AllCops:
     - "vendor/**/*"
     - "web/**/*"
 
-# Aspas duplas em tudo: assim não é preciso trocar de aspas ao interpolar.
 Style/StringLiterals:
   EnforcedStyle: double_quotes
 
-# Os testes usam describe/it, que viram blocos grandes.
 Metrics/BlockLength:
   Exclude:
     - "test/**/*"
 
-# Entrada.conferir recebe os campos do formulário como argumentos nomeados, um por campo:
-# mais claro do que juntar tudo num objeto só para ficar abaixo do limite de 5.
 Metrics/ParameterLists:
   CountKeywordArgs: false
+
+Style/Documentation:
+  Enabled: false

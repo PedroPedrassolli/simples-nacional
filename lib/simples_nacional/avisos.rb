@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 module SimplesNacional
-  # O texto do passo "Mês a mês": o que a calculadora somou.
   module PassosDoHistorico
     def self.texto(dados)
       partes = [rbt12(dados, dados.historico), exportacao_e_folha(dados),
@@ -30,7 +29,6 @@ module SimplesNacional
     private_class_method :rbt12, :exportacao_e_folha
   end
 
-  # Frases curtas para o topo do resultado, quando algo não segue a conta normal.
   module Avisos
     def self.montar(resultado)
       dados = resultado.dados
@@ -39,7 +37,6 @@ module SimplesNacional
        *ValoresFixos.avisos(dados), *atraso(resultado.atraso)].compact
     end
 
-    # Passou do limite do mercado interno ou do limite extra da exportação (nil quando não passou).
     def self.limites(dados)
       [(limite(dados) if dados.situacao.exclusao), (limite_da_exportacao(dados) if dados.situacao_exportacao.exclusao)]
     end
@@ -50,7 +47,6 @@ module SimplesNacional
         "Veja o passo a passo."
     end
 
-    # A Selic de algum mês de juros ainda não saiu: os juros ficam sem esses meses.
     def self.atraso(atraso)
       return [] if atraso.nil? || atraso.sem_selic.empty?
 
@@ -78,7 +74,6 @@ module SimplesNacional
         "Veja o passo a passo."
     end
 
-    # A partir de 2027 não há percentual maior: só o aviso de quando o impedimento começa.
     def self.impedimento?(dados)
       !dados.regras.majora_excesso && %i[pouco_acima muito_acima].include?(dados.situacao.motivo)
     end

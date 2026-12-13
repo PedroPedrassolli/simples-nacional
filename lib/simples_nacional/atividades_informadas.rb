@@ -1,12 +1,7 @@
 # frozen_string_literal: true
 
 module SimplesNacional
-  # Confere as receitas que a pessoa informou (tipo, valor e qualificadores) e devolve a lista
-  # de Atividades::Atividade. Os tipos e os qualificadores estão em Atividades.
   module AtividadesInformadas
-    # Recebe [{ tipo: "revenda", receita: 1_000_000, opcoes: ["st_icms", "reducao_icms=40"] }, ...]
-    # e devolve a lista de Atividade, ou levanta EntradaInvalida com a mensagem para a página.
-    # A redução vai em %, depois do "=", com até 4 casas (de 0,0001% a 99,9999%; 100% é a isenção).
     def self.conferir(lista, regras)
       raise Entrada::EntradaInvalida, "Informe pelo menos uma receita do mês." unless lista.is_a?(Array) && lista.any?
       raise Entrada::EntradaInvalida, "Informe no máximo #{MAXIMO} receitas no mês." if lista.size > MAXIMO
@@ -16,7 +11,6 @@ module SimplesNacional
       end
     end
 
-    # Mais que isso não é um caso real e só deixaria a URL enorme.
     MAXIMO = 10
 
     def self.conferir_uma(item, numero, regras)
@@ -32,7 +26,6 @@ module SimplesNacional
 
     PERCENTUAL = /\A\d{1,2}(?:\.\d{1,4})?\z/
 
-    # ["st_icms", "reducao_iss=40"] → [["st_icms", "reducao_iss"], { "ISS" => 2/5 }]
     def self.separar(textos, numero)
       reducoes = {}
       codigos = textos.map do |texto|
@@ -64,7 +57,6 @@ module SimplesNacional
                                       "#{regras.ano}, a venda de produto industrializado já é do Anexo II."
     end
 
-    # A isenção e a redução do mesmo imposto não andam juntas (a isenção já tira tudo).
     def self.conferir_isencao_e_reducao(opcoes, numero)
       [Atividades::DO_ESTADO, Atividades::DO_MUNICIPIO].each do |par|
         next unless (par - opcoes).empty?

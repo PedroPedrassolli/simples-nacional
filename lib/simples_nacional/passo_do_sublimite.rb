@@ -1,15 +1,11 @@
 # frozen_string_literal: true
 
 module SimplesNacional
-  # O passo "Sublimite do ICMS" (ou do ISS, ou dos dois, e do IBS a partir de 2027). A regra
-  # está em Sublimite; aqui só o texto. O limite do Simples e a exportação ficam em PassoDoLimite.
   module PassoDoSublimite
-    # Todos os passos do grupo "Sublimite e limite".
     def self.montar(resultado)
       [*sublimite(resultado), *PassoDoLimite.montar(resultado)]
     end
 
-    # Os impostos locais que as receitas do mercado interno pagariam no DAS.
     def self.locais(resultado)
       internas = resultado.atividades.reject { |apurada| apurada.atividade.exportacao? }
       nomes = internas.flat_map { |apurada| locais_da(apurada) }
@@ -34,7 +30,6 @@ module SimplesNacional
                          fonte: fonte(dados.situacao, dados.regras))]
     end
 
-    # singular ou plural, conforme a quantidade de impostos.
     def self.conforme(locais, singular, plural) = locais.size == 1 ? singular : plural
 
     def self.texto_do_ano_anterior(dados, locais)
@@ -46,7 +41,6 @@ module SimplesNacional
       sem_o_ano_anterior(locais, ano) if pode_ter_passado?(dados)
     end
 
-    # Só vale avisar quando a RBT12 passa do sublimite (senão o ano anterior também não passou).
     def self.pode_ter_passado?(dados) = dados.interno.anualizada > dados.situacao.sublimite
 
     def self.sem_o_ano_anterior(locais, ano)
@@ -81,8 +75,6 @@ module SimplesNacional
       end
     end
 
-    # "Em 2026, o sublimite é de R$ 3.600.000,00 em todos os estados e no DF, conforme a (...)", e o
-    # proporcional no ano de início.
     def self.texto_do_sublimite(dados)
       ano = dados.periodo.year
       inteiro = Formato.reais(Sublimite.valor(ano))

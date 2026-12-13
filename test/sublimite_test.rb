@@ -3,9 +3,6 @@
 require "test_helper"
 require "tmpdir"
 
-# Sublimite do ICMS e do ISS em 2026 (R$ 3.600.000,00 em todas as UFs, Portaria CGSN 54/2025;
-# em 2025, Portaria CGSN 49/2024). Regras: LC 123/2006, arts. 3º, 13-A, 18, 19 e 20; Res. CGSN
-# 140/2018, arts. 9º, 12, 21, 22 e 24. Valores fictícios, contas feitas à mão nos comentários.
 describe SimplesNacional::Sublimite do
   def calcular(**dados) = SimplesNacional.calcular(anexo: 1, **dados)
 
@@ -48,9 +45,6 @@ describe SimplesNacional::Sublimite do
   end
 
   describe "em janeiro, com a RBT12 na 6ª faixa" do
-    # A receita do ano antes de janeiro é zero. Federais: (4.000.000 × 19% − 378.000) ÷ 4.000.000 = 9,55%;
-    # ICMS pela 5ª faixa: (4.000.000 × 14,3% − 87.300) ÷ 4.000.000 × 33,5% = 4,0593625%.
-    # 400.000 × 13,6093625% = 54.437,45.
     subject { calcular(periodo: "2026-01", rbt12: 400_000_000, receita_mes: 40_000_000) }
 
     it "mantém o ICMS no DAS e avisa que considerou o ano anterior abaixo do sublimite" do
@@ -61,10 +55,6 @@ describe SimplesNacional::Sublimite do
   end
 
   describe "quando a receita do ano passa do sublimite neste mês" do
-    # Outubro: 3.300.000 até setembro + 400.000 = 3.700.000, 100.000 acima de 3.600.000 → 1/4 da
-    # receita do mês usa o ICMS do art. 24, I: (3.600.000 × 14,3% − 87.300) ÷ 3.600.000 × 33,5% = 3,978125%.
-    # Os outros 3/4 seguem a 6ª faixa (RBT12 de 3.900.000): federais 363.000 ÷ 3.900.000 e ICMS
-    # 470.400 ÷ 3.900.000 × 33,5%.
     subject do
       calcular(periodo: "2026-10", rbt12: 390_000_000, receita_mes: 40_000_000, receita_ano: 330_000_000,
                receita_ano_anterior: 350_000_000)
@@ -91,8 +81,6 @@ describe SimplesNacional::Sublimite do
   end
 
   describe "com revenda e serviço passando do sublimite" do
-    # Cada imposto usa o percentual do art. 24 do seu anexo: ICMS do Anexo I 3,978125%; ISS do Anexo III
-    # 5,86585%, que fica limitado a 5%.
     subject do
       SimplesNacional.calcular(periodo: "2026-10", rbt12: 390_000_000, receita_ano: 330_000_000,
                                atividades: [{ tipo: "revenda", receita: 30_000_000 },
@@ -107,10 +95,6 @@ describe SimplesNacional::Sublimite do
   end
 
   describe "quando a receita do ano já passou do sublimite, mas não de 20% dele" do
-    # 3.800.000 até setembro + 600.000 = 4.400.000: acima de 4.320.000 (20% a mais), então o ICMS
-    # sai do DAS no mês seguinte. Neste mês, toda a receita usa o ICMS do art. 24: 3,978125%.
-    # Federais da 6ª faixa (RBT12 de 4.200.000): (798.000 − 378.000) ÷ 4.200.000 = 10%.
-    # 600.000 × 13,978125% = 83.868,75.
     subject { calcular(periodo: "2026-10", rbt12: 420_000_000, receita_mes: 60_000_000, receita_ano: 380_000_000) }
 
     it "usa o percentual do art. 24 em toda a receita do mês" do
@@ -122,7 +106,6 @@ describe SimplesNacional::Sublimite do
   end
 
   describe "no ISS acima do sublimite" do
-    # Anexo III: (3.600.000 × 21% − 125.640) ÷ 3.600.000 × 33,5% = 5,86585%, acima do teto de 5%.
     subject do
       calcular(anexo: 3, periodo: "2026-10", rbt12: 380_000_000, receita_mes: 10_000_000, receita_ano: 370_000_000)
     end
@@ -135,8 +118,6 @@ describe SimplesNacional::Sublimite do
   end
 
   describe "com a receita do ano mais de 20% acima do sublimite antes deste mês" do
-    # 4.400.000 até setembro > 4.320.000: o ISS já saiu do DAS. Anexo III, 6ª faixa, só federais:
-    # (4.500.000 × 33% − 648.000) ÷ 4.500.000 = 18,6%; 100.000 × 18,6% = 18.600,00.
     subject do
       calcular(anexo: 3, periodo: "2026-10", rbt12: 450_000_000, receita_mes: 10_000_000, receita_ano: 440_000_000)
     end
@@ -151,8 +132,6 @@ describe SimplesNacional::Sublimite do
   end
 
   describe "com a receita do ano anterior acima do sublimite" do
-    # Anexo I, 5ª faixa, ICMS fora do DAS: (3.000.000 × 14,3% − 87.300) ÷ 3.000.000 = 11,39%, sem os 33,5%
-    # do ICMS: 7,57435%. 100.000 × 7,57435% = 7.574,35.
     subject do
       calcular(periodo: "2026-01", rbt12: 300_000_000, receita_mes: 10_000_000, receita_ano_anterior: 365_000_000)
     end
@@ -165,8 +144,6 @@ describe SimplesNacional::Sublimite do
   end
 
   describe "no ano de início de atividade" do
-    # Início em junho de 2026: sublimite de 3.600.000 ÷ 12 × 7 = 2.100.000; limite de 4.800.000 ÷ 12 × 7 =
-    # 2.800.000. Junho e julho somaram a receita informada em rbt12, que é também a receita do ano.
     let(:inicio) { { periodo: "2026-08", inicio: "2026-06" } }
 
     it "usa o sublimite proporcional e a receita desde o início" do
@@ -177,28 +154,23 @@ describe SimplesNacional::Sublimite do
     end
 
     it "usa o percentual do art. 24 acima do sublimite proporcional, até 20%" do
-      # 2.000.000 + 200.000 = 2.200.000: 100.000 acima de 2.100.000, metade da receita do mês.
       resultado = calcular(**inicio, rbt12: 200_000_000, receita_mes: 20_000_000)
       assert_equal [:no_das, Rational(1, 2), :pouco_acima],
                    resultado.situacao.to_h.values_at(:local, :fracao_sublimite, :motivo)
     end
 
     it "tira o ICMS do DAS desde o início com mais de 20%" do
-      # 2.000.000 + 600.000 = 2.600.000 > 2.520.000. RBT12 anualizada: 2.000.000 ÷ 2 × 12 = 12.000.000 →
-      # última faixa, federais: (12.000.000 × 19% − 378.000) ÷ 12.000.000 = 15,85%; 600.000 × 15,85% = 95.100,00.
       resultado = calcular(**inicio, rbt12: 200_000_000, receita_mes: 60_000_000)
       assert_equal [:fora, :inicio, 9_510_000], [resultado.situacao.local, resultado.situacao.motivo, resultado.das]
       assert_includes passo(resultado).texto, "mais de 20% acima dele: o ICMS sai do DAS desde o início das atividades."
     end
 
     it "recusa receita mais de 20% acima do limite proporcional (exclusão desde o início)" do
-      # 3.000.000 + 400.000 = 3.400.000 > 2.800.000 × 1,2 = 3.360.000 (LC 123/2006, art. 3º, §§ 10 e 12).
       assert_match(/passa de R\$ 3\.360\.000,00 \(o limite proporcional do ano de início mais 20%\)/,
                    erro(**inicio, rbt12: 300_000_000, receita_mes: 40_000_000))
     end
 
     it "aceita até 20% acima do limite proporcional, com exclusão no ano seguinte" do
-      # 2.500.000 + 400.000 = 2.900.000: acima de 2.800.000, mas abaixo de 3.360.000.
       resultado = calcular(**inicio, rbt12: 250_000_000, receita_mes: 40_000_000)
       assert_equal :ano_seguinte, resultado.situacao.exclusao
       assert_includes resultado.passos.find { |item| item.titulo == "Limite do Simples" }.texto,
@@ -212,7 +184,6 @@ describe SimplesNacional::Sublimite do
   end
 
   describe "com início de atividade no ano anterior" do
-    # Início em julho de 2025: em 2025, sublimite de 1.800.000 e limite de 2.400.000 (6 meses).
     let(:inicio) { { periodo: "2026-03", inicio: "2025-07", rbt12: 260_000_000, receita_mes: 30_000_000 } }
 
     it "compara a receita de 2025 com o sublimite proporcional" do
@@ -242,7 +213,6 @@ describe SimplesNacional::Sublimite do
     end
 
     it "recusa a receita do ano anterior menor que a parte dela dentro da RBT12" do
-      # Janeiro: a RBT12 é toda de 2025.
       assert_match(/A receita de 2025 não pode ser menor que a parte dela dentro da RBT12 \(R\$ 4\.000\.000,00\)/,
                    erro(periodo: "2026-01", rbt12: 400_000_000, receita_mes: 100, receita_ano_anterior: 350_000_000))
     end

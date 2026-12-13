@@ -1,11 +1,7 @@
-// O formulário do MEI (funções puras, testadas com node --test). O DAS do MEI tem valor fixo
-// por mês: a API (lib/simples_nacional/mei.rb) faz a conta; aqui só a conferência e a URL.
 import { conferirMes, conferirPagamento, opcional } from "./formulario.js";
 import { mesAntes } from "./periodos.js";
 import { dataBrasileira, formatarReais, nomeDoMes } from "./valores.js";
 
-// Os códigos são os da API (Mei::ATIVIDADES). O imposto local depende da atividade: ICMS para
-// quem vende mercadoria, ISS para quem presta serviço (LC 123/2006, art. 18-A, § 3º, V).
 export const ATIVIDADES_DO_MEI = [
   { valor: "comercio", rotulo: "Comércio", dica: "Paga o valor fixo de ICMS." },
   { valor: "industria", rotulo: "Indústria", dica: "Paga o valor fixo de ICMS." },
@@ -17,15 +13,12 @@ export const ATIVIDADES_DO_MEI = [
   },
 ];
 
-// Os meses de início possíveis no ano de apuração, do mais novo ao mais antigo (janeiro é o
-// último). Só o início no próprio ano muda alguma coisa: o limite fica proporcional.
 export function iniciosDoMei(periodo) {
   if (!periodo) return [];
   const mes = Number(periodo.slice(5, 7));
   return Array.from({ length: mes }, (_, atras) => mesAntes(periodo, atras));
 }
 
-// Confere o formulário do MEI e monta os parâmetros (regime=mei).
 export function conferirMei(valores) {
   const { erros, parametros } = conferirMes(valores);
   parametros.regime = "mei";
@@ -42,7 +35,6 @@ export function conferirMei(valores) {
   return { parametros, erros };
 }
 
-// Os dados informados, para a memória de cálculo do MEI.
 export function linhasDaMemoriaDoMei(valores) {
   const mei = valores.mei;
   const atividade = ATIVIDADES_DO_MEI.find((item) => item.valor === mei.atividade);

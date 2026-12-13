@@ -3,9 +3,6 @@ import { ATIVIDADES_DO_MEI, iniciosDoMei } from "./mei.js";
 import { regrasDoAno } from "./periodos.js";
 import { nomeDoMes } from "./valores.js";
 
-// Os campos do MEI: a atividade (diz se paga ICMS, ISS ou os dois), o transportador de cargas,
-// o início no próprio ano (o limite fica proporcional), a receita do ano (para conferir o
-// limite) e o salário mínimo quando o decreto do ano ainda não está na calculadora.
 export default function CamposDoMei({ valores, erros, aoMudar }) {
   const mei = valores.mei;
   const { ano } = regrasDoAno(valores.periodo);

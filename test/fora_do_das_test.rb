@@ -2,11 +2,7 @@
 
 require "test_helper"
 
-# Estimativas do que fica fora do DAS, com dados que a pessoa informa (LC 123/2006, arts. 18, § 5º-C,
-# e 20; LC 116/2003, arts. 8º e 8º-A; Lei 8.212/1991, art. 22; Lei 10.666/2003, art. 10; Res. CGSN
-# 140/2018, arts. 22-A e 40-C na redação da Res. CGSN 190/2026). Valores fictícios.
 describe SimplesNacional::ForaDoDas do
-  # Receita de 2025 acima do sublimite: o ICMS e o ISS de 2026 ficam fora do DAS.
   let(:base) { { periodo: "2026-03", rbt12: 370_000_000, receita_ano: 60_000_000, receita_ano_anterior: 370_000_000 } }
   let(:atividades) { [receita("revenda", 10_000_000), receita("servicos_3", 5_000_000)] }
   let(:fora) { {} }
@@ -31,7 +27,6 @@ describe SimplesNacional::ForaDoDas do
   describe "com as alíquotas e os créditos" do
     let(:fora) { { aliquota_iss: Rational(3, 100), aliquota_icms: Rational(18, 100), creditos_icms: 500_000 } }
 
-    # ISS: 50.000 × 3% = 1.500,00. ICMS: 100.000 × 18% − 5.000 = 13.000,00.
     it "estima cada um e soma ao DAS no total" do
       assert_equal [150_000, 1_300_000], [estimativa("ISS").valor, estimativa("ICMS").valor]
       assert_equal subject.das + 1_450_000, subject.total_estimado
@@ -64,7 +59,6 @@ describe SimplesNacional::ForaDoDas do
     let(:atividades) { [receita("servicos_4", 5_000_000)] }
     let(:fora) { { folha_empregados: 3_000_000, pro_labore: 500_000, rat: 2, fap: Rational(3, 2) } }
 
-    # 30.000 × (20% + 2% × 1,5) + 5.000 × 20% = 6.900 + 1.000 = 7.900,00.
     it "estima a CPP pela folha, o RAT e o FAP" do
       assert_equal 790_000, estimativa("CPP").valor
       assert_includes estimativa("CPP").texto, "R$ 30.000,00 × (20% + 2% × FAP 1,5000) + R$ 5.000,00 de pró-labore"
@@ -101,8 +95,6 @@ describe SimplesNacional::ForaDoDas do
     let(:atividades) { [receita("revenda", 10_000_000), receita("servicos_3", 5_000_000, "exportacao")] }
     let(:fora) { { aliquota_cbs: Rational(88, 1000), creditos_cbs: 300_000 } }
 
-    # Só a receita interna paga: CBS = 100.000 × 8,8% − 3.000 = 5.800,00. Sem a alíquota do IBS, ele fica
-    # sem estimativa.
     it "estima a CBS e pede a alíquota do IBS" do
       base[:rbt12_exportacao] = 0
       assert_equal [580_000, nil], [estimativa("CBS").valor, estimativa("IBS").valor]
@@ -110,9 +102,6 @@ describe SimplesNacional::ForaDoDas do
     end
   end
 
-  # Valores fictícios: R$ 100,00 com MVA de 40%, ICMS interno de 18% no destino e 12% na
-  # operação própria. Contas à parte: 140,00 × 18% − 12,00 = 13,20; com R$ 10,00 de IPI,
-  # 154,00 × 18% − 12,00 = 15,72.
   describe "com ICMS por substituição tributária como substituta" do
     let(:st) do
       { st_valor: 10_000, st_mva: Rational(40, 100), st_aliquota_interna: Rational(18, 100),
@@ -147,7 +136,6 @@ describe SimplesNacional::ForaDoDas do
     end
   end
 
-  # R$ 100,00 de compras de outro estado, 17,5% interna e 12% interestadual: 100,00 × 5,5% = 5,50.
   describe "com diferencial de alíquota" do
     let(:difal) do
       { difal_valor: 10_000, difal_aliquota_interna: Rational(175, 1000),

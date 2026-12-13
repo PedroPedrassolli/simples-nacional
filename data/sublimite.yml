@@ -1,15 +1,3 @@
-# Sublimite de receita bruta para recolher o ICMS e o ISS no Simples Nacional.
-#
-# A regra é da LC 123/2006 (art. 13-A e art. 19, § 4º): R$ 3.600.000,00, salvo nos estados
-# com até 1% do PIB que optarem por R$ 1.800.000,00 (art. 19, caput). O Comitê Gestor
-# divulga todo ano quais estados optaram. Em 2025 e em 2026, nenhum: o sublimite é
-# R$ 3.600.000,00 em todos os estados e no Distrito Federal. Por isso a calculadora não
-# pergunta a UF.
-#
-# 2025 entra porque a receita do ano anterior também conta: quem passou do sublimite em 2025
-# não recolhe o ICMS nem o ISS pelo Simples em 2026 (LC 123/2006, art. 20, §§ 1º e 1º-A).
-#
-# valor: em R$, como texto com duas casas (o Ruby converte para centavos).
 conferido_em: "2026-11-02"
 anos:
   2025:
@@ -20,9 +8,6 @@ anos:
     valor: "3600000.00"
     ato: Portaria CGSN nº 54, de 17 de novembro de 2025 (DOU de 19/11/2025)
     fonte: https://www8.receita.fazenda.gov.br/SIMPLESNACIONAL/noticias/NoticiaCompleta.aspx?id=94c10cc2-7eb5-4ef0-bfb2-5479e72caff8
-  # A partir de 2027 o sublimite está na própria Resolução (art. 9º na redação da Res. CGSN
-  # 190/2026): R$ 3.600.000,00 no mercado interno, mais igual valor para a exportação, e
-  # vale também para o IBS. Não depende mais da portaria anual.
   2027:
     valor: "3600000.00"
     ato: Resolução CGSN nº 140/2018, art. 9º, na redação da Resolução CGSN nº 190/2026

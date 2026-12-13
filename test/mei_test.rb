@@ -2,8 +2,6 @@
 
 require "test_helper"
 
-# DAS do MEI (LC 123/2006, art. 18-A; Res. CGSN 140/2018, arts. 100, 101 e 115). Salário
-# mínimo de 2026: R$ 1.621,00 (Decreto 12.797/2025). Valores fictícios.
 describe SimplesNacional::Mei do
   let(:entrada) { { periodo: "2026-03", atividade: "comercio" } }
 
@@ -62,7 +60,6 @@ describe SimplesNacional::Mei do
       assert_equal [8_100_000, 0, :dentro], [limite.limite, limite.excesso, limite.situacao]
     end
 
-    # Início em abril: R$ 6.750,00 × 9 = R$ 60.750,00. Excesso de R$ 4.250,00 × 4% (1ª faixa do Anexo I).
     it "usa o limite proporcional no ano de início e estima a diferença sobre o excesso" do
       resultado = SimplesNacional.calcular_mei(**entrada, periodo: "2026-10", inicio: "2026-04", receita_ano: 6_500_000)
       limite = resultado.limite
@@ -87,7 +84,6 @@ describe SimplesNacional::Mei do
       assert_equal [400_000, nil], [limite.excesso, limite.diferenca]
     end
 
-    # A partir de 2027, a indústria usa o Anexo I (4% na 1ª faixa).
     it "usa o anexo da indústria do ano" do
       limite = SimplesNacional.calcular_mei(periodo: "2027-03", atividade: "industria", salario_minimo: 170_000,
                                             receita_ano: 8_200_000).limite
@@ -106,7 +102,7 @@ describe SimplesNacional::Mei do
   describe "com pagamento em atraso" do
     it "soma a multa e os juros ao DAS do MEI" do
       resultado = SimplesNacional.calcular_mei(**entrada, pagamento: "2026-04-25")
-      assert_equal [135, 0], [resultado.atraso.multa, resultado.atraso.juros] # 1,65% de R$ 82,05
+      assert_equal [135, 0], [resultado.atraso.multa, resultado.atraso.juros]
       assert_equal "Multa e juros", resultado.passos.last.titulo
     end
   end

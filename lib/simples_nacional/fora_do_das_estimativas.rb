@@ -2,7 +2,6 @@
 
 module SimplesNacional
   module ForaDoDas
-    # ISS, ICMS, IBS e CBS fora do DAS: base × alíquota, menos os créditos (o ISS não tem crédito).
     module Locais
       FONTES = {
         "ISS" => "LC 123/2006, art. 20, §§ 1º e 1º-A; LC 116/2003, arts. 8º, II, e 8º-A",
@@ -49,7 +48,6 @@ module SimplesNacional
       private_class_method :estimar, :conta
     end
 
-    # CPP do Anexo IV, paga na guia da Receita Federal (DCTFWeb), não no DAS.
     module Cpp
       FONTE = "LC 123/2006, art. 18, § 5º-C; Lei 8.212/1991, art. 22, I a III; Lei 10.666/2003, art. 10"
       PATRONAL = Rational(20, 100)
@@ -87,7 +85,6 @@ module SimplesNacional
           "#{Formato.reais(informado.pro_labore.to_i)} de pró-labore × 20% = #{Formato.reais(valor(informado))}."
       end
 
-      # Com atividades de outros anexos, a conta acima usa a folha inteira.
       def self.misturada(apuradas, anexo_iv)
         return "" if apuradas.size == anexo_iv.size
 

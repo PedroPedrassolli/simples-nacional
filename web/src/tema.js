@@ -1,11 +1,5 @@
 import { useSyncExternalStore } from "react";
 
-// Tema claro ou escuro, como no portfólio. O public/theme.js já aplicou o tema salvo no
-// <html> antes de a página aparecer; aqui o botão só lê e troca.
-//
-// useSyncExternalStore porque o HTML vem pré-renderizado sem saber o tema (no build não
-// há navegador): o React desenha primeiro como "escuro", igual ao HTML, e logo depois
-// usa o tema de verdade, sem erro de hidratação.
 const ouvintes = new Set();
 
 function assinar(ouvinte) {
@@ -23,13 +17,18 @@ export function useTema() {
   function alternar() {
     const novo = tema === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = novo;
-    try {
-      localStorage.setItem("theme", novo);
-    } catch {
-      // Sem localStorage (ex.: navegação privada) o tema vale só para esta visita.
-    }
+    salvar(novo);
     ouvintes.forEach((ouvinte) => ouvinte());
   }
 
   return { tema, alternar };
+}
+
+function salvar(tema) {
+  try {
+    localStorage.setItem("theme", tema);
+    return true;
+  } catch {
+    return false;
+  }
 }

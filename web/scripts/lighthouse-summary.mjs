@@ -1,7 +1,3 @@
-// Mostra as notas do Lighthouse como anotações no GitHub (aparecem no PR).
-// Lê o resumo gerado pelo `lhci autorun` em lighthouse-report/manifest.json e,
-// do relatório completo da execução representativa, lista as auditorias que
-// não tiraram nota máxima (é por elas que se chega aos 100).
 import fs from "node:fs";
 import path from "node:path";
 
@@ -27,7 +23,6 @@ const metrics = metricIds
   .join(", ");
 console.log(`::notice title=Lighthouse (métricas)::${metrics}`);
 
-// Auditorias informativas ("manual", "notApplicable"...) não contam para a nota.
 const scoredModes = new Set(["binary", "numeric", "metricSavings"]);
 const belowMax = Object.values(report.audits)
   .filter((audit) => scoredModes.has(audit.scoreDisplayMode))
@@ -38,8 +33,6 @@ if (belowMax.length > 0) {
   console.log(`::warning title=Lighthouse (abaixo da nota máxima)::${belowMax.join("; ")}`);
 }
 
-// Detalhes que explicam o tempo de carregamento: o que bloqueia a primeira pintura,
-// qual é o maior elemento da tela (LCP) e quanto pesa cada arquivo.
 const blocking = report.audits["render-blocking-resources"]?.details?.items ?? [];
 const lcpElement = report.audits["largest-contentful-paint-element"]?.details?.items?.[0];
 const requests = report.audits["network-requests"]?.details?.items ?? [];
@@ -55,8 +48,6 @@ const details = [
 ];
 console.log(`::notice title=Lighthouse (detalhes)::${details.join(" | ")}`);
 
-// O que se mexeu na tela durante o carregamento (CLS) e por quê (fonte, imagem sem
-// tamanho, conteúdo inserido...). Sem isso, um CLS ruim na CI é difícil de reproduzir.
 const shifts = report.audits["layout-shifts"]?.details?.items ?? [];
 if (shifts.length > 0) {
   const lines = shifts.map((item) => {

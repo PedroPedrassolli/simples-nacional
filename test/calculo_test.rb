@@ -2,15 +2,11 @@
 
 require "test_helper"
 
-# Os valores de exemplo são fictícios. As contas esperadas foram feitas à mão a partir
-# das tabelas da LC 123/2006 (data/anexos/), sem usar o código que está sendo testado.
 describe SimplesNacional::Calculo do
   let(:entrada) { { periodo: "2026-03", rbt12: 50_000_000, receita_mes: 4_000_000, anexo: 3 } }
 
   subject { SimplesNacional.calcular(**entrada) }
 
-  # Janeiro: a receita do ano antes do mês é zero, então a RBT12 alta não esbarra no
-  # sublimite (ver test/sublimite_test.rb) e os exemplos testam só a faixa.
   def calcular(**dados) = SimplesNacional.calcular(periodo: "2026-01", **dados)
 
   def erro(**mudancas)
@@ -18,14 +14,12 @@ describe SimplesNacional::Calculo do
   end
 
   describe "com uma conta feita à mão" do
-    # Anexo III, 3ª faixa: (500.000 × 13,5% − 17.640) ÷ 500.000 = 9,972%; 40.000 × 9,972% = 3.988,80.
     it "calcula a alíquota efetiva e o DAS no Anexo III" do
       assert_equal Rational(9972, 100_000), subject.aliquota_efetiva
       assert_equal 398_880, subject.das
     end
 
     describe "no Anexo I, 2ª faixa" do
-      # (300.000 × 7,3% − 5.940) ÷ 300.000 = 5,32%; 25.000 × 5,32% = 1.330,00.
       let(:entrada) { { periodo: "2026-03", rbt12: 30_000_000, receita_mes: 2_500_000, anexo: 1 } }
 
       it "calcula o DAS" do
@@ -34,10 +28,6 @@ describe SimplesNacional::Calculo do
     end
 
     describe "no Anexo V, 6ª faixa" do
-      # Federais: (4.000.000 × 30,5% − 540.000) ÷ 4.000.000 = 17%.
-      # ISS pela 5ª faixa: (4.000.000 × 23% − 62.100) ÷ 4.000.000 = 21,4475%; × 23,5% = 5,0401625%,
-      # acima do teto: fica 5% (Res. CGSN 140/2018, art. 21, III, a e b).
-      # 300.000 × (17% + 5,0401625%) = 66.120,4875 → 66.120,49.
       let(:entrada) { { periodo: "2026-01", rbt12: 400_000_000, receita_mes: 30_000_000, anexo: 5 } }
 
       it "soma o ISS calculado com a 5ª faixa aos tributos federais" do
@@ -74,8 +64,6 @@ describe SimplesNacional::Calculo do
   end
 
   describe "com a RBT12 zero" do
-    # Res. CGSN 140/2018, art. 21, parágrafo único: só para a alíquota, a RBT12 vale R$ 1,00.
-    # Anexo III, 1ª faixa: 6%; 40.000 × 6% = 2.400,00.
     let(:entrada) { { periodo: "2026-03", rbt12: 0, receita_mes: 4_000_000, anexo: 3 } }
 
     it "usa a 1ª faixa e explica a regra no passo da faixa" do
@@ -85,7 +73,6 @@ describe SimplesNacional::Calculo do
   end
 
   describe "com o DAS quebrado em frações de centavo" do
-    # 4% de R$ 12,38 = 49,52 centavos → R$ 0,50.
     let(:entrada) { { periodo: "2026-03", rbt12: 10_000_000, receita_mes: 1238, anexo: 1 } }
 
     it "arredonda para o centavo mais próximo" do
@@ -94,9 +81,6 @@ describe SimplesNacional::Calculo do
   end
 
   describe "a divisão entre os tributos" do
-    # 40.000 × 9,972% × percentual da 3ª faixa do Anexo III, arredondado para o centavo:
-    # IRPJ 4% = 159,552; CSLL 3,5% = 139,608; Cofins 13,64% = 544,0723; PIS/Pasep 2,96% = 118,0685;
-    # CPP 43,4% = 1.731,1392; ISS 32,5% = 1.296,36.
     it "dá o valor de cada tributo, na ordem do anexo" do
       esperado = { "IRPJ" => 15_955, "CSLL" => 13_961, "Cofins" => 54_407, "PIS/Pasep" => 11_807, "CPP" => 173_114,
                    "ISS" => 129_636 }
@@ -110,8 +94,6 @@ describe SimplesNacional::Calculo do
     end
 
     describe "quando o arredondamento de cada tributo muda a soma" do
-      # Anexo IV, 5ª faixa, com o ISS no teto: a soma dos tributos dá R$ 66.996,58 e o DAS,
-      # R$ 66.996,57 (16,74914...% de R$ 400.000,00).
       let(:entrada) { { periodo: "2026-01", rbt12: 350_000_000, receita_mes: 40_000_000, anexo: 4 } }
 
       it "avisa no passo do DAS" do

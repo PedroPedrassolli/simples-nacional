@@ -1,9 +1,6 @@
 import { Atraso } from "./Resultado.jsx";
 import { semQuebra } from "./valores.js";
 
-// O resultado do MEI, no mesmo formato de guia do Simples: o DAS fixo em destaque, os valores
-// de cada tributo, o limite do ano (com a receita informada) e o atraso. A conta explicada
-// fica em ContaPassoAPasso, como no Simples.
 export default function ResultadoDoMei({ resultado, refTitulo, desatualizado }) {
   const { limite } = resultado;
 

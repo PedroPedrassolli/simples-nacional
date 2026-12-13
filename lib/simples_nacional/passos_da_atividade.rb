@@ -1,12 +1,9 @@
 # frozen_string_literal: true
 
 module SimplesNacional
-  # Os passos de uma receita do mês: anexo, faixa, alíquota efetiva, divisão entre os
-  # tributos, o que a atividade não paga no DAS e o valor.
   module PassosDaAtividade
     Passo = Passos::Passo
 
-    # [nome do grupo, passos]
     def self.grupo(apurada, resultado)
       dados = resultado.dados
       unica = resultado.atividades.size == 1
@@ -29,8 +26,6 @@ module SimplesNacional
                 fonte: fonte_do_anexo(tipo.fonte, "Anexo #{romano}#{redacao(dados)}"))
     end
 
-    # "LC 123/2006, art. 18, § 4º, I, e Anexo I" (sem repetir a lei) ou, quando a base é a
-    # Resolução, "Res. CGSN ...; LC 123/2006, Anexo III".
     def self.fonte_do_anexo(fonte, anexo)
       fonte.start_with?("LC 123/2006") ? "#{fonte}, e #{anexo}" : "#{fonte}; LC 123/2006, #{anexo}"
     end
@@ -56,7 +51,6 @@ module SimplesNacional
                        "#{Formato.percentual(apurada.total, 4)} = #{Formato.reais(apurada.valor)}.")
     end
 
-    # O passo final quando há uma receita só (o mesmo texto de antes da segregação).
     def self.das_de_uma(resultado)
       apurada = resultado.atividades.first
       receita = apurada.atividade.receita

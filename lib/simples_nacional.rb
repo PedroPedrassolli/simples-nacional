@@ -1,16 +1,8 @@
 # frozen_string_literal: true
 
-# Apuração do Simples Nacional (Lei Complementar nº 123/2006), em Ruby puro e sem
-# dependências: a mesma conta do PGDAS-D, receita por receita, para conferir e preencher a
-# declaração. As tabelas dos Anexos I a V ficam em data/anexos/<ano>/, cada uma com o link
-# da fonte oficial e a data de vigência.
-#
-# É uma estimativa: a guia oficial continua saindo do PGDAS-D.
 module SimplesNacional
-  # Atalho para o cálculo completo (ver SimplesNacional::Calculo).
   def self.calcular(...) = Calculo.calcular(...)
 
-  # O DAS do MEI (ver SimplesNacional::Mei).
   def self.calcular_mei(...) = Mei.calcular(...)
 end
 

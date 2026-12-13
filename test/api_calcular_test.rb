@@ -4,8 +4,6 @@ require "test_helper"
 
 CALCULAR = carregar_api("calcular")
 
-# Testa a função da Vercel sem servidor: o request e o response são objetos simples com
-# os mesmos métodos que o runtime usa. Valores fictícios.
 describe "api/calcular.rb" do
   let(:query) { { "periodo" => "2026-03", "rbt12" => "500000.00", "receita_mes" => "40000.00", "anexo" => "3" } }
   let(:request) { Struct.new(:query).new(query) }
@@ -50,7 +48,6 @@ describe "api/calcular.rb" do
   end
 
   describe "com início de atividade no próprio mês" do
-    # RBT12 = 20.000 × 12 = 240.000 → Anexo I, 2ª faixa: (240.000 × 7,3% − 5.940) ÷ 240.000 = 4,825%.
     before { query.merge!("inicio" => "2026-03", "rbt12" => "", "receita_mes" => "20000.00", "anexo" => "1") }
 
     it "calcula sem a receita anterior e devolve o mês e a RBT12 usada" do
@@ -74,7 +71,6 @@ describe "api/calcular.rb" do
       query["atividades"] = "revenda:30000.00:st_icms;servicos_3:10000.00"
     end
 
-    # Ver test/segregacao_test.rb: 1.342,24 + 997,20 = 2.339,44.
     it "calcula cada receita e devolve a lista" do
       assert_equal [233_944, 2], [subject["das_centavos"], subject["atividades"].size]
       primeira = subject["atividades"].first
@@ -149,7 +145,6 @@ describe "api/calcular.rb" do
   end
 
   describe "com centavos de uma casa" do
-    # 40.000,50 × 9,972% = 3.988,84986... → R$ 3.988,85.
     before { query["receita_mes"] = "40000.5" }
 
     it "lê 0.5 como 50 centavos" do
@@ -158,8 +153,6 @@ describe "api/calcular.rb" do
   end
 
   describe "com pagamento em atraso" do
-    # R$ 3.988,80 vencido em 20/04/2026 e pago em 15/07/2026: multa de 20% (R$ 797,76) e juros de
-    # 3,19% (Selic de maio e junho e 1% de julho: R$ 127,24).
     before { query["pagamento"] = "2026-07-15" }
 
     it "devolve a multa, os juros e o total" do

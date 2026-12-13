@@ -8,9 +8,6 @@ const RATS = [
   { valor: "3", rotulo: "3% (grave)" },
 ];
 
-// Os nomes que aparecem na tela. Cada grupo é um fieldset com o nome do tributo na legenda,
-// então o campo pode ter um nome curto (o leitor de tela lê a legenda junto). Os nomes
-// completos, para a memória de cálculo, ficam em ROTULOS_DE_FORA (formulario.js).
 const ROTULOS = {
   aliquota_iss: "Alíquota do ISS",
   aliquota_icms: "Alíquota do ICMS",
@@ -33,8 +30,6 @@ const ROTULOS = {
   fap: "FAP",
 };
 
-// Dados opcionais para estimar o que é pago fora do DAS. A calculadora só usa o que fizer
-// sentido para o resultado (e diz no resultado quando falta algum).
 export default function CamposForaDoDas({ valores, erros, resumo, aoMudar, aberto, aoAlternar }) {
   const { novas } = regrasDoAno(valores.periodo);
   const fora = valores.fora;
@@ -115,7 +110,6 @@ export default function CamposForaDoDas({ valores, erros, resumo, aoMudar, abert
   );
 }
 
-// Um tributo: legenda, explicação e os campos lado a lado quando cabem.
 function Grupo({ titulo, dica, children }) {
   return (
     <fieldset className="grupo-fora">

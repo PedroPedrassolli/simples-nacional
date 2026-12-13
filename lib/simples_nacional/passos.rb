@@ -1,11 +1,6 @@
 # frozen_string_literal: true
 
 module SimplesNacional
-  # Monta a explicação da conta (a memória de cálculo), um passo por etapa, com a base legal
-  # de cada uma. A página só mostra estes textos: a regra fica toda aqui no Ruby.
-  #
-  # grupo: a parte da memória de cálculo ("Receitas dos meses anteriores", "Receita 1: ...",
-  # "Sublimite e limite", "Fora do DAS", "Total do mês").
   module Passos
     Passo = Data.define(:titulo, :texto, :fonte, :grupo) do
       def initialize(titulo:, texto:, fonte:, grupo: nil) = super
@@ -30,7 +25,6 @@ module SimplesNacional
       [*inicio(dados), *historico(dados), *fator_r(resultado.fator, dados)]
     end
 
-    # Empresa em início de atividade: como a RBT12 (e a folha, no Fator R) foi anualizada.
     def self.inicio(dados)
       return [] if dados.meses.nil?
 
@@ -60,8 +54,6 @@ module SimplesNacional
       contas
     end
 
-    # "A RBT12 é a receita do mês × 12: R$ 20.000,00 × 12 = R$ 240.000,00." ou, depois,
-    # "A RBT12 é a média dos meses anteriores × 12: R$ 100.000,00 ÷ 4 × 12 = ...".
     def self.conta_anualizada(nome, do_mes, valores, dados)
       divisor = InicioDeAtividade.divisor(dados.meses, dados.regras)
       resultado = Formato.reais(valores.anualizada)
@@ -85,7 +77,6 @@ module SimplesNacional
       "LC 123/2006, art. 18, § 2º; #{res}, #{paragrafos}"
     end
 
-    # Mês a mês: o que a calculadora somou.
     def self.historico(dados)
       return [] unless dados.historico
 

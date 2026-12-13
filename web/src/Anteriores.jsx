@@ -6,8 +6,6 @@ const DICA_DA_FOLHA =
   "Com encargos: salários, pró-labore, contribuição patronal ao INSS e FGTS. Aluguéis e " +
   "distribuição de lucros não entram (LC 123/2006, art. 18, §§ 24 e 26).";
 
-// Os meses antes do mês de apuração: as somas (RBT12, folha) ou o mês a mês, e os campos
-// opcionais do sublimite.
 export default function Anteriores(props) {
   const { valores, aoMudar, sublimiteAberto, aoAlternarSublimite } = props;
   const textos = textosDosCampos(valores.periodo, valores.inicio);
@@ -117,8 +115,6 @@ function Totais({ valores, erros, aoMudar, resumo, textos }) {
   );
 }
 
-// Uma linha por mês, com a receita (e a exportação e a folha, quando fazem diferença). A
-// soma aparece embaixo enquanto a pessoa digita.
 function MesAMes({ valores, erros, aoMudar, resumo }) {
   if (!valores.periodo) return <p className="nota">Escolha o mês de apuração para ver os meses.</p>;
   const meses = mesesDoHistorico(valores.periodo, valores.inicio);

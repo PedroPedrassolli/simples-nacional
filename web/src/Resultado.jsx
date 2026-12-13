@@ -2,9 +2,6 @@ import { dataBrasileira, semQuebra } from "./valores.js";
 
 const ROMANOS = { 1: "I", 2: "II", 3: "III", 4: "IV", 5: "V" };
 
-// O resultado com cara de guia: o DAS em destaque, um "picote" e, embaixo, o resumo, as
-// receitas, a divisão entre os tributos e o que fica fora do DAS. A conta passo a passo fica
-// em ContaPassoAPasso, em largura total, para não esticar só esta coluna quando abre.
 export default function Resultado({ resultado, refTitulo, desatualizado }) {
   const varias = resultado.atividades.length > 1;
   const primeira = resultado.atividades[0];
@@ -14,8 +11,6 @@ export default function Resultado({ resultado, refTitulo, desatualizado }) {
       className={desatualizado ? "cartao guia desatualizado" : "cartao guia"}
       aria-labelledby="resultado-titulo"
     >
-      {/* O espaço entre os dois textos não aparece (são blocos), mas o leitor de tela lê
-          "DAS estimado R$ 3.988,80" em vez de juntar as palavras. */}
       <h2 id="resultado-titulo" ref={refTitulo} tabIndex={-1} className="das">
         <span className="das-rotulo">DAS estimado</span>{" "}
         <span className="das-valor">{resultado.das}</span>
@@ -74,9 +69,6 @@ export default function Resultado({ resultado, refTitulo, desatualizado }) {
   );
 }
 
-// Uma linha por receita: o nome e o DAS dela; embaixo, a receita, o anexo, a faixa e o
-// percentual. Lista, e não tabela, para caber no celular. As situações especiais de cada uma
-// ficam na conta passo a passo ("O que esta receita não paga no DAS").
 function Receitas({ atividades }) {
   return (
     <div className="receitas-resultado">
@@ -100,7 +92,6 @@ function Receitas({ atividades }) {
   );
 }
 
-// O DAS pago depois do vencimento: multa, juros e o total a pagar (também no MEI).
 export function Atraso({ atraso, das }) {
   return (
     <div className="atraso">
@@ -135,8 +126,6 @@ export function Atraso({ atraso, das }) {
   );
 }
 
-// A divisão do DAS: quanto vai para cada tributo. O percentual é sobre a receita do mês.
-// rodape: [rótulo, percentual, valor] da última linha.
 export function Tributos({ tributos, rodape, legenda = "Divisão do DAS entre os tributos" }) {
   const total = tributos.reduce((soma, tributo) => soma + tributo.valor_centavos, 0);
   const [rotulo, percentual, valor] = rodape;
@@ -173,7 +162,6 @@ export function Tributos({ tributos, rodape, legenda = "Divisão do DAS entre os
           </tr>
         </tfoot>
       </table>
-      {/* Cada tributo é arredondado para o centavo separadamente. */}
       {total !== valorDoRodape && (
         <p className="fonte">
           Cada tributo é arredondado para o centavo separadamente, por isso a soma da tabela pode
@@ -184,7 +172,6 @@ export function Tributos({ tributos, rodape, legenda = "Divisão do DAS entre os
   );
 }
 
-// O que é pago à parte, com a estimativa (ou o dado que falta) e o total do mês.
 function ForaDoDas({ resultado }) {
   return (
     <div className="fora">
@@ -206,8 +193,6 @@ function ForaDoDas({ resultado }) {
   );
 }
 
-// A conta explicada, agrupada (receitas anteriores, cada receita do mês, sublimite, fora do
-// DAS, total): título e base legal à esquerda, a conta à direita. Fecha por padrão.
 export function ContaPassoAPasso({ resultado }) {
   const { tabela, passos } = resultado;
   const grupos = agrupar(passos);
@@ -237,7 +222,6 @@ export function ContaPassoAPasso({ resultado }) {
             </ol>
           </section>
         ))}
-        {/* O MEI não tem tabela: os valores fixos estão nos passos. */}
         {tabela && (
           <p className="fonte">
             {resultado.atividades.length === 1
@@ -251,7 +235,6 @@ export function ContaPassoAPasso({ resultado }) {
   );
 }
 
-// [[grupo, [passos]], ...] na ordem em que vieram.
 export function agrupar(passos) {
   const grupos = new Map();
   for (const passo of passos) {
@@ -261,7 +244,6 @@ export function agrupar(passos) {
   return [...grupos];
 }
 
-// Um par rótulo e valor do resumo. largo: ocupa a linha toda (textos longos).
 function Item({ rotulo, valor, largo }) {
   return (
     <div className={largo ? "largo" : undefined}>
@@ -271,8 +253,6 @@ function Item({ rotulo, valor, largo }) {
   );
 }
 
-// Barra com a parte do tributo no DAS. É um SVG (a largura vai num atributo) porque a CSP
-// da página não deixa usar style inline. O leitor de tela pula: o valor está na tabela.
 function Barra({ parte, total }) {
   const largura = total > 0 ? (parte / total) * 100 : 0;
   return (

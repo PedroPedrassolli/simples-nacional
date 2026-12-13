@@ -4,10 +4,6 @@ import { mesesDoHistorico, regrasDoAno } from "./periodos.js";
 import { agrupar, Tributos } from "./Resultado.jsx";
 import { formatarReais, mesCurto, semQuebra } from "./valores.js";
 
-// A memória de cálculo: só aparece na impressão (o navegador salva em PDF pelo mesmo botão).
-// Junta o que a pessoa informou, o resultado e a conta inteira, com a base legal, para
-// guardar junto com a guia ou levar ao contador. A tela usa os componentes do resultado;
-// aqui tudo fica aberto e em ordem, sem botões.
 export default function MemoriaDeCalculo({ resultado, entradas }) {
   const hoje = new Date().toLocaleDateString("pt-BR");
   const doMei = resultado.regime === "mei";
@@ -126,7 +122,6 @@ export default function MemoriaDeCalculo({ resultado, entradas }) {
   );
 }
 
-// Os valores fixos do DAS do MEI.
 function ValoresDoMei({ resultado }) {
   return (
     <table className="tabela">
@@ -149,7 +144,6 @@ function ValoresDoMei({ resultado }) {
   );
 }
 
-// As receitas do mês como foram informadas (o nome do tipo e as situações vêm da API).
 function ReceitasInformadas({ atividades }) {
   return (
     <table className="tabela">
@@ -176,7 +170,6 @@ function ReceitasInformadas({ atividades }) {
   );
 }
 
-// O mês a mês informado, uma linha por mês (exportação e folha só quando fazem diferença).
 function MesAMes({ entradas }) {
   const meses = mesesDoHistorico(entradas.periodo, entradas.inicio);
   const resumo = resumoDasReceitas(entradas.receitas);

@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
 module SimplesNacional
-  # O passo "Multa e juros" (ver Atraso), no Simples e no MEI.
   module PassosDoAtraso
-    # nil sem data de pagamento.
     def self.passo(atraso)
       return if atraso.nil?
 
