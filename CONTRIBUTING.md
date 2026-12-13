@@ -31,6 +31,12 @@ PR de fork não é mesclado sozinho: precisa de revisão.
 - Dados de exemplo sempre fictícios.
 - Cobertura de 100% das linhas do Ruby (o `test/test_helper.rb` cobra isso).
 
+## Convenções da página
+
+TypeScript estrito, um componente exportado por arquivo, hook em `.ts`, só o `web/src/api.ts`
+chama a API e nada de memorização à mão: o porquê e as medições estão no
+[ADR 0002](docs/adr/0002-convencoes-do-front.md).
+
 ## Comandos
 
 | Comando | Para quê |
@@ -38,9 +44,11 @@ PR de fork não é mesclado sozinho: precisa de revisão.
 | `bundle exec rake test` | Testes do Ruby, com cobertura |
 | `bundle exec rubocop` | Estilo do Ruby |
 | `cd web && npm run dev` | Página em `localhost:5173`; `/api` vai para a API publicada |
-| `cd web && npm test` | Funções puras do formulário (`node --test`) |
-| `cd web && npm run lint` | ESLint da página |
+| `cd web && npm test` | Funções puras do formulário e as convenções do código (`node --test`) |
+| `cd web && npm run typecheck` | TypeScript estrito na página, nos testes e nos scripts |
+| `cd web && npm run lint` / `npm run knip` | ESLint e código sem uso |
 | `cd web && npm run format:check` | Prettier da página e do `vercel.json` |
+| `cd web && npm run build && npm run budget` | Orçamento de tamanho (JavaScript até 78 KB, CSS até 7 KB, com brotli) |
 | `cd web && npm run build && npm run test:e2e` | Playwright + axe com a API simulada (temas claro e escuro, 320 px) |
 | `cd web && npx @lhci/cli@0.15.1 autorun` | Lighthouse no build (`web/dist`), como na CI |
 
@@ -50,7 +58,7 @@ exec rake test`, depois `cd web && npx prettier --write e2e/fixtures`, e confira
 
 ## Testes visuais
 
-`web/e2e/visual.spec.js` compara a página com as imagens de `web/e2e/visual.spec.js-snapshots/`
+`web/e2e/visual.spec.ts` compara a página com as imagens de `web/e2e/visual.spec.ts-snapshots/`
 (início nos dois temas, resultado com duas receitas, mês a mês e fora do DAS no celular, os
 campos de fora do DAS abertos no celular e no computador, o MEI, as situações com atraso e a
 memória de cálculo impressa). As imagens dependem do sistema e do navegador, por isso são
@@ -93,7 +101,7 @@ Simples Nacional e portaria no DOU). Acrescente o ano em `data/sublimite.yml` co
 link. Se algum estado adotar R$ 1.800.000,00, o arquivo é recusado de propósito: a conta muda
 (4ª faixa, Res. CGSN 140/2018, art. 24, I, b, 1) e o formulário passa a precisar da UF.
 A partir de 2027 o valor está na própria Res. CGSN 140/2018 (art. 9º, redação da Res. CGSN
-190/2026), sem portaria anual. A página usa o mesmo valor (`SUBLIMITE` em `web/src/periodos.js`) só para abrir os campos
+190/2026), sem portaria anual. A página usa o mesmo valor (`SUBLIMITE` em `web/src/periodos.ts`) só para abrir os campos
 opcionais na hora certa; um teste confere que ele bate com o YAML.
 
 ## Selic e salário mínimo
@@ -123,7 +131,7 @@ opcionais na hora certa; um teste confere que ele bate com o YAML.
   avisos ignorados (`workflow_run` no Auto-merge e `issue_comment` no Rodapé) são de propósito:
   nenhum dos dois roda código do PR.
 - Segredos: [docs/SEGREDOS.md](docs/SEGREDOS.md). Falha de segurança: [SECURITY.md](SECURITY.md).
-- A página é pré-renderizada no build (`web/scripts/prerender.mjs`): o HTML já sai pronto e o
+- A página é pré-renderizada no build (`web/scripts/prerender.ts`): o HTML já sai pronto e o
   React só hidrata. O primeiro desenho do `App` precisa ser igual no build e no navegador:
   nada de `window`, data atual ou número aleatório durante o render (use `useEffect`).
 - O visual segue o do portfólio: as cores e medidas do topo do `web/src/estilo.css` são as do
@@ -148,7 +156,7 @@ opcionais na hora certa; um teste confere que ele bate com o YAML.
 - A CSP também exige Trusted Types (`require-trusted-types-for 'script'`, sem nenhuma
   política): `innerHTML`, `insertAdjacentHTML`, `document.write` e `script.src` com texto
   quebram a página no navegador. Monte o HTML com o React ou com `textContent`.
-- Os tipos de receita e as situações especiais do formulário (`web/src/atividades.js`) resumem
+- Os tipos de receita e as situações especiais do formulário (`web/src/atividades.ts`) resumem
   o art. 18 da LC 123/2006 e o art. 25 da Res. CGSN 140/2018, com a data em que foram
   conferidos. Os códigos são os de `lib/simples_nacional/atividades.rb` (um teste confere).
   Mudou a lei? Confira as dicas junto com as tabelas.
@@ -157,7 +165,7 @@ opcionais na hora certa; um teste confere que ele bate com o YAML.
   Atraso de algumas horas nos agendados do GitHub é normal.
 - A calculadora aceita meses de 2026 a 2028 (`Regras::ANOS`). Para 2029 entram outras tabelas
   da LC 214/2025: não basta acrescentar o ano. O mês e o ano ficam em duas listas na página
-  (`ANOS` em `web/src/periodos.js`).
+  (`ANOS` em `web/src/periodos.ts`).
 - Os campos de fora do DAS ficam numa grade com `subgrid` (`.grade` no `estilo.css`): o rótulo,
   a caixa e o erro de um campo ficam alinhados com os do vizinho. Cada tributo é um `fieldset`
   com legenda, então o campo pode ter um nome curto ("MVA", "Alíquota própria"). Um teste de

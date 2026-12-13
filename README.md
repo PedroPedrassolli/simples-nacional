@@ -115,7 +115,7 @@ data/selic.yml          Selic de cada mês (juros do atraso), atualizada todo m�
 data/mei.yml            salário mínimo e valores fixos do MEI de cada ano, com a fonte
 api/calcular.rb         função Ruby da Vercel: recebe os números e devolve o resultado e os passos (JSON)
 api/cnpj.rb             consulta opcional de CNPJ pela gem br_validators (BrasilAPI)
-web/                    React + Vite, build estático e pré-renderizado (formulário, resultado, memória)
+web/                    React + TypeScript + Vite, build estático e pré-renderizado (formulário, resultado, memória)
 test/                   Minitest, com 100% das linhas cobertas
 ```
 
@@ -253,7 +253,8 @@ bundle exec rubocop          # estilo
 cd web
 npm ci
 npm run dev                  # página em http://localhost:5173 (usa a API publicada)
-npm test                     # funções do formulário e das chamadas à API
+npm test                     # funções do formulário, das chamadas à API e as convenções
+npm run typecheck            # TypeScript estrito
 npm run build && npm run test:e2e   # navegador: fluxos, acessibilidade, 320 px e imagens
 ```
 

@@ -5,13 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build --ssr src/prerender.jsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "build": "vite build && vite build --ssr src/prerender.tsx --outDir dist-ssr && node scripts/prerender.ts",
     "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "node --test \"src/**/*.test.js\"",
+    "knip": "knip",
+    "test": "node --test \"src/**/*.test.ts\"",
     "test:e2e": "playwright test",
     "format": "prettier --write . ../vercel.json",
-    "format:check": "prettier --check . ../vercel.json"
+    "format:check": "prettier --check . ../vercel.json",
+    "budget": "node scripts/bundle-budget.ts"
   },
   "dependencies": {
     "react": "^19.2.0",
@@ -21,11 +24,17 @@
     "@axe-core/playwright": "^4.10.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.56.0",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "eslint": "^10.13.0",
     "eslint-plugin-react-hooks": "^7.0.0",
     "globals": "^17.13.0",
+    "knip": "^6.56.0",
     "prettier": "^3.6.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
     "vite": "^8.3.5"
   },
   "engines": {

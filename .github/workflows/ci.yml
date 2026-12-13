@@ -104,8 +104,14 @@ jobs:
       - name: Testes (node --test)
         run: npm test
 
+      - name: Tipos (TypeScript)
+        run: npm run typecheck
+
       - name: Lint (ESLint)
         run: npm run lint
+
+      - name: Código sem uso (knip)
+        run: npm run knip
 
       - name: Formatação (Prettier)
         run: npm run format:check
@@ -115,6 +121,9 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Orçamento de tamanho
+        run: npm run budget
 
       - name: Cache do navegador do Playwright
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -143,7 +152,7 @@ jobs:
         if: always()
         run: |
           if [ -f lighthouse-report/manifest.json ]; then
-            node scripts/lighthouse-summary.mjs
+            node scripts/lighthouse-summary.ts
           fi
 
       - name: Relatório do Lighthouse (se falhar)
