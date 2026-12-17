@@ -25,7 +25,8 @@ servidor = WEBrick::HTTPServer.new(
 Dir["api/*.rb"].each do |arquivo|
   load File.expand_path(arquivo)
   handler = Object.send(:remove_const, :Handler)
-  servidor.mount_proc("/api/#{File.basename(arquivo, '.rb')}") { |requisicao, resposta| handler.call(requisicao, resposta) }
+  rota = "/api/#{File.basename(arquivo, '.rb')}"
+  servidor.mount_proc(rota) { |requisicao, resposta| handler.call(requisicao, resposta) }
 end
 
 trap("TERM") { servidor.shutdown }
