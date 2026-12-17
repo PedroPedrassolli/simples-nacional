@@ -42,7 +42,7 @@ jobs:
           docker build -f deploy/cloudrun/Dockerfile -t servico .
           docker run -d --rm -p 8080:8080 servico
           curl -fsS --retry 10 --retry-all-errors -o /dev/null http://localhost:8080/
-          curl -fsS "http://localhost:8080$TESTE" | grep -q '"das_centavos":233944'
+          grep -q '"das_centavos":233944' <<<"$(curl -fsS "http://localhost:8080$TESTE")"
         env:
           TESTE: /api/calcular?periodo=2026-03&rbt12=500000.00&atividades=revenda:30000.00:st_icms;servicos_3:10000.00
 
