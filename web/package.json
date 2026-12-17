@@ -12,8 +12,8 @@
     "knip": "knip",
     "test": "node --test \"src/**/*.test.ts\"",
     "test:e2e": "playwright test",
-    "format": "prettier --write . ../vercel.json",
-    "format:check": "prettier --check . ../vercel.json",
+    "format": "prettier --write . ../deploy/cloudrun/cabecalhos.json",
+    "format:check": "prettier --check . ../deploy/cloudrun/cabecalhos.json",
     "budget": "node scripts/bundle-budget.ts"
   },
   "dependencies": {

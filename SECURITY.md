@@ -18,10 +18,10 @@ Ajuda muito mandar:
 
 ## O que vale testar
 
-- A página no ar, <https://simples-nacional-br.vercel.app>, as duas funções da API e este
+- A página no ar, <https://simples-nacional-349061930173.southamerica-east1.run.app>, as duas funções da API e este
   código.
 - Ficam de fora: derrubar o site (negação de serviço ou enxurrada de pedidos), engenharia
-  social e os serviços que o projeto usa (Vercel, BrasilAPI, Banco Central e GitHub). Falha
+  social e os serviços que o projeto usa (Google Cloud, BrasilAPI, Banco Central e GitHub). Falha
   num deles vai para o programa de segurança do próprio serviço.
 - Conta errada não é falha de segurança: abra uma issue com o mês, os valores e a regra
   (o caminho está no `CONTRIBUTING.md`).

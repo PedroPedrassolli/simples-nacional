@@ -47,7 +47,7 @@ chama a API e nada de memorização à mão: o porquê e as medições estão no
 | `cd web && npm test` | Funções puras do formulário e as convenções do código (`node --test`) |
 | `cd web && npm run typecheck` | TypeScript estrito na página, nos testes e nos scripts |
 | `cd web && npm run lint` / `npm run knip` | ESLint e código sem uso |
-| `cd web && npm run format:check` | Prettier da página e do `vercel.json` |
+| `cd web && npm run format:check` | Prettier da página e dos cabeçalhos (`deploy/cloudrun/cabecalhos.json`) |
 | `cd web && npm run build && npm run budget` | Orçamento de tamanho (JavaScript até 78 KB, CSS até 7 KB, com brotli) |
 | `cd web && npm run build && npm run test:e2e` | Playwright + axe com a API simulada (temas claro e escuro, 320 px) |
 | `cd web && npx @lhci/cli@0.15.1 autorun` | Lighthouse no build (`web/dist`), como na CI |
@@ -147,7 +147,7 @@ opcionais na hora certa; um teste confere que ele bate com o YAML.
   `font-display: optional` e preload no `index.html`. Com o `swap` do pacote, a troca de fonte
   depois da primeira pintura empurrava a calculadora (CLS 0,103 no Lighthouse da CI, que só
   aparecia lá: o resumo do Lighthouse lista o que se deslocou e por quê).
-- Cache dos arquivos estáticos (`vercel.json`): `/assets/` (nomes com hash, gerados pelo Vite) e
+- Cache dos arquivos estáticos (`deploy/cloudrun/cabecalhos.json`): `/assets/` (nomes com hash, gerados pelo Vite) e
   `/fontes/` ficam um ano no navegador (`immutable`), então quem volta ao site não baixa nem
   revalida nada. O nome das fontes não tem hash: trocou uma fonte? Mude o nome do arquivo (e o
   preload do `index.html`), senão quem já visitou continua com a antiga.
@@ -181,10 +181,9 @@ opcionais na hora certa; um teste confere que ele bate com o YAML.
   máquina sem locale UTF-8 o Ruby lê em US-ASCII e o teste quebra no primeiro "ç".
 - Nunca escreva o marcador que pula a CI (colchetes com "skip ci") numa mensagem de
   commit, nem citado: ele pula a CI do push e do PR, e o PR não entra.
-- **Vercel no plano gratuito:** o espaço de deploys (10 GB) é um só para a conta toda.
-  - Não há prévia por PR (`git.deploymentEnabled` no `vercel.json`): só a `main` publica.
-  - A produção só é publicada quando muda `api/`, `data/`, `lib/`, `web/` (fora os testes),
-    o `vercel.json` ou o `Gemfile` (`scripts/vercel-ignorar-build.sh`).
-  - A CI cobre o que a prévia conferia: testa a regra, a função e a página no navegador.
-  - A Vercel instala o Ruby sem as gems de teste (`BUNDLE_WITHOUT=development:test` nas
-    variáveis do projeto).
+- **Google Cloud Run:** o site roda num container em São Paulo (`deploy/cloudrun/`).
+  - Cada merge automático publica a `main` (`cloud-run.yml`). Um PR que mexe em
+    `deploy/cloudrun/` monta a imagem e testa antes.
+  - Não há prévia por PR: a CI testa a regra, a função e a página no navegador.
+  - O container instala o Ruby sem as gems de teste (`BUNDLE_WITHOUT=development:test` no
+    Dockerfile).
