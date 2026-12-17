@@ -90,7 +90,8 @@ jobs:
           docker build -f deploy/cloudrun/Dockerfile -t "$imagem" .
           docker push -q "$imagem"
           gcloud run deploy "$SERVICO" --image "$imagem" --region "$REGIAO" --allow-unauthenticated \
-            --port 8080 --cpu 1 --memory 256Mi --min-instances 1 --max-instances 2 --timeout 30 --cpu-boost --quiet
+            --port 8080 --cpu 1 --memory 256Mi --min-instances 1 --max-instances 2 --timeout 30 --cpu-boost --quiet \
+            --service-account "projetos-run@$GCP_PROJECT.iam.gserviceaccount.com"
           endereco="https://$SERVICO-$(cut -d/ -f2 <<< "$GCP_PROVIDER").$REGIAO.run.app"
           curl -fsS --retry 5 --retry-all-errors -o /dev/null "$endereco/"
           curl -fsS --retry 5 --retry-all-errors -o /dev/null "$endereco$TESTE"
