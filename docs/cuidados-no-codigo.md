@@ -90,6 +90,12 @@ As Actions estão fixadas pelo commit (o SHA), com a versão no comentário: uma
 
 - `- name: Notas do Lighthouse`: As notas e o que ficou abaixo da nota máxima viram anotações no PR.
 
+## `.github/workflows/cloud-run.yml`
+
+- `--min-instances 1`: Fica sempre uma instância ligada. Sem ela, quem abre a página depois de um tempo parado espera o container subir; na Vercel a página vinha da CDN na hora. A instância parada custa pouco e o teste grátis do Google Cloud cobre.
+- `--memory 256Mi`: O WEBrick com a regra do Simples usa bem menos que isso. Menos memória deixa a instância sempre ligada mais barata.
+- `grep -qi "^content-encoding: br"`: Confere que a página sai comprimida e com `Cache-Control: no-cache`, no PR (imagem local) e depois de publicar.
+
 ## `.github/workflows/jira.yml`
 
 - `name: Jira`: Move os cards do Jira conforme o trabalho anda no GitHub: branch criada (simp-3-...)      → Em andamento  (só se o card ainda estiver em "A fazer") PR aberto ("SIMP-3: ...")       → Em análise    (nunca mexe em card concluído) PR mesclado                     → Concluído     (nunca mexe em card concluído)
@@ -198,6 +204,19 @@ O commit é feito com o GITHUB_TOKEN, e commit assim não dispara a CI (regra do
 
 - `Rake::TestTask.new(:test) do |task|`: bundle exec rake test (ou só bundle exec rake) roda todos os testes do Ruby.
 
+
+## `deploy/cloudrun/Dockerfile`
+
+- `brotli --keep --best`: Gera ao lado de cada arquivo de texto do build uma cópia .br e outra .gz. O WEBrick não comprime nada sozinho, e sem isso o JavaScript ia com 280 KB em vez de uns 80 KB.
+
+## `deploy/cloudrun/servidor.rb`
+
+- `class Arquivos < WEBrick::HTTPServlet::FileHandler`: Serve a cópia .br ou .gz quando o navegador aceita (Accept-Encoding) e manda `Vary: Accept-Encoding`. Só troca respostas 200 de arquivo: pedido com Range (206) e 304 continuam como o WEBrick fez.
+- `URI.decode_www_form(requisicao.query_string.to_s)`: O WEBrick separa a query também por `;`, e a lista de atividades usa `;`. Aqui só o `&` separa.
+
+## `deploy/cloudrun/cabecalhos.json`
+
+- `"Cache-Control": "no-cache"`: A página e os arquivos sem hash sempre conferem com o servidor (resposta 304 se nada mudou). Sem isso o navegador guardava a página antiga por um tempo depois de um deploy, apontando para um JavaScript que não existe mais. Os de /assets/ e /fontes/ trocam por um cache de um ano, e a API manda o próprio cabeçalho.
 
 ## `test/ano_2027_test.rb`
 

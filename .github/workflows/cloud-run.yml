@@ -43,6 +43,9 @@ jobs:
           docker run -d --rm -p 8080:8080 servico
           curl -fsS --retry 10 --retry-all-errors -o /dev/null http://localhost:8080/
           grep -q '"das_centavos":233944' <<<"$(curl -fsS "http://localhost:8080$TESTE")"
+          cabecalhos=$(curl -fsS -D - -o /dev/null -H "Accept-Encoding: br" http://localhost:8080/)
+          grep -qi "^content-encoding: br" <<< "$cabecalhos"
+          grep -qi "^cache-control: no-cache" <<< "$cabecalhos"
         env:
           TESTE: /api/calcular?periodo=2026-03&rbt12=500000.00&atividades=revenda:30000.00:st_icms;servicos_3:10000.00
 
@@ -87,10 +90,13 @@ jobs:
           docker build -f deploy/cloudrun/Dockerfile -t "$imagem" .
           docker push -q "$imagem"
           gcloud run deploy "$SERVICO" --image "$imagem" --region "$REGIAO" --allow-unauthenticated \
-            --port 8080 --cpu 1 --memory 512Mi --max-instances 2 --cpu-boost --quiet
+            --port 8080 --cpu 1 --memory 256Mi --min-instances 1 --max-instances 2 --timeout 30 --cpu-boost --quiet
           endereco="https://$SERVICO-$(cut -d/ -f2 <<< "$GCP_PROVIDER").$REGIAO.run.app"
           curl -fsS --retry 5 --retry-all-errors -o /dev/null "$endereco/"
           curl -fsS --retry 5 --retry-all-errors -o /dev/null "$endereco$TESTE"
+          cabecalhos=$(curl -fsS -D - -o /dev/null -H "Accept-Encoding: br" "$endereco/")
+          grep -qi "^content-encoding: br" <<< "$cabecalhos"
+          grep -qi "^cache-control: no-cache" <<< "$cabecalhos"
           echo "No ar: $endereco" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Pedir a conferência do Uptime
