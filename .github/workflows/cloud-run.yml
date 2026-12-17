@@ -51,6 +51,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
+      actions: write
       contents: read
       id-token: write
     steps:
@@ -91,3 +92,9 @@ jobs:
           curl -fsS --retry 5 --retry-all-errors -o /dev/null "$endereco/"
           curl -fsS --retry 5 --retry-all-errors -o /dev/null "$endereco$TESTE"
           echo "No ar: $endereco" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Pedir a conferência do Uptime
+        if: github.event_name == 'workflow_dispatch'
+        run: gh workflow run uptime.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
