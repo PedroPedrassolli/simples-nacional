@@ -1,0 +1,93 @@
+name: Cloud Run
+
+on:
+  pull_request:
+    paths:
+      - deploy/cloudrun/**
+      - .github/workflows/cloud-run.yml
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: cloud-run-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  GCP_PROJECT: ""
+  GCP_PROVIDER: ""
+  GCP_SA: ""
+  REGIAO: southamerica-east1
+  SERVICO: simples-nacional
+
+jobs:
+  imagem:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Montar e testar a imagem
+        run: |
+          docker build -f deploy/cloudrun/Dockerfile -t servico .
+          docker run -d --rm -p 8080:8080 servico
+          curl -fsS --retry 10 --retry-all-errors -o /dev/null http://localhost:8080/
+          curl -fsS -o /dev/null "http://localhost:8080$TESTE"
+        env:
+          TESTE: /api/calcular?periodo=2026-03&rbt12=500000.00&receita_mes=40000.00&anexo=3
+
+  publicar:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Conferir a configuração
+        id: config
+        run: |
+          if [ -z "$GCP_PROJECT" ]; then
+            echo "Falta a conta do Google Cloud no topo deste workflow." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "pronto=sim" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.config.outputs.pronto == 'sim'
+        with:
+          persist-credentials: false
+
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        if: steps.config.outputs.pronto == 'sim'
+        with:
+          project_id: ${{ env.GCP_PROJECT }}
+          workload_identity_provider: ${{ env.GCP_PROVIDER }}
+          service_account: ${{ env.GCP_SA }}
+
+      - name: Publicar no Cloud Run
+        if: steps.config.outputs.pronto == 'sim'
+        env:
+          TESTE: /api/calcular?periodo=2026-03&rbt12=500000.00&receita_mes=40000.00&anexo=3
+        run: |
+          set -euo pipefail
+          imagem="$REGIAO-docker.pkg.dev/$GCP_PROJECT/projetos/$SERVICO:$GITHUB_SHA"
+          gcloud auth configure-docker "$REGIAO-docker.pkg.dev" --quiet
+          docker build -f deploy/cloudrun/Dockerfile -t "$imagem" .
+          docker push -q "$imagem"
+          gcloud run deploy "$SERVICO" --image "$imagem" --region "$REGIAO" --allow-unauthenticated \
+            --port 8080 --cpu 1 --memory 512Mi --max-instances 2 --cpu-boost --quiet
+          endereco="https://$SERVICO-$(cut -d/ -f2 <<< "$GCP_PROVIDER").$REGIAO.run.app"
+          curl -fsS --retry 5 --retry-all-errors -o /dev/null "$endereco/"
+          curl -fsS --retry 5 --retry-all-errors -o /dev/null "$endereco$TESTE"
+          echo "No ar: $endereco" >> "$GITHUB_STEP_SUMMARY"
