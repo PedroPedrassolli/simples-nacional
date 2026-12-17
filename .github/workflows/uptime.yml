@@ -11,7 +11,7 @@ on:
 permissions: {}
 
 env:
-  SITE: https://simples-nacional-349061930173.southamerica-east1.run.app
+  SITE: https://simples-nacional.cloud.run
 
 jobs:
   check:
