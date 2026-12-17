@@ -18,7 +18,7 @@ Ajuda muito mandar:
 
 ## O que vale testar
 
-- A página no ar, <https://simples-nacional-349061930173.southamerica-east1.run.app>, as duas funções da API e este
+- A página no ar, <https://simples-nacional.cloud.run>, as duas funções da API e este
   código.
 - Ficam de fora: derrubar o site (negação de serviço ou enxurrada de pedidos), engenharia
   social e os serviços que o projeto usa (Google Cloud, BrasilAPI, Banco Central e GitHub). Falha

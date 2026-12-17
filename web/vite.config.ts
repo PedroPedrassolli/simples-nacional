@@ -6,7 +6,7 @@ export default defineConfig({
   server: {
     proxy: {
       "/api": {
-        target: "https://simples-nacional-349061930173.southamerica-east1.run.app",
+        target: "https://simples-nacional.cloud.run",
         changeOrigin: true,
       },
     },

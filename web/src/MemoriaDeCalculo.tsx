@@ -24,7 +24,7 @@ export default function MemoriaDeCalculo({ resultado, entradas }: MemoriaDeCalcu
         </h2>
         <p>
           Gerada em {hoje} pela Calculadora do Simples Nacional
-          (simples-nacional-349061930173.southamerica-east1.run.app). Estimativa educativa: o valor
+          (simples-nacional.cloud.run). Estimativa educativa: o valor
           a pagar é o da guia gerada no {doMei ? "PGMEI" : "PGDAS-D"}.
         </p>
       </header>
