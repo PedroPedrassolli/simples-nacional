@@ -5,7 +5,7 @@ import { Icone } from "./Icone.tsx";
 import { useTema } from "./tema.ts";
 
 const REPOSITORIO = "https://github.com/PedroPedrassolli/simples-nacional";
-const PORTFOLIO = "https://pedrassolli.vercel.app";
+const PORTFOLIO = "https://portfolio-349061930173.southamerica-east1.run.app";
 
 export default function App() {
   return (

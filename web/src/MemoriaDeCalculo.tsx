@@ -23,8 +23,9 @@ export default function MemoriaDeCalculo({ resultado, entradas }: MemoriaDeCalcu
           Memória de cálculo do DAS{doMei && " do MEI"} de {resultado.periodo_nome}
         </h2>
         <p>
-          Gerada em {hoje} pela Calculadora do Simples Nacional (simples-nacional-br.vercel.app).
-          Estimativa educativa: o valor a pagar é o da guia gerada no {doMei ? "PGMEI" : "PGDAS-D"}.
+          Gerada em {hoje} pela Calculadora do Simples Nacional
+          (simples-nacional-349061930173.southamerica-east1.run.app). Estimativa educativa: o valor
+          a pagar é o da guia gerada no {doMei ? "PGMEI" : "PGDAS-D"}.
         </p>
       </header>
 

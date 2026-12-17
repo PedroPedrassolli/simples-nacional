@@ -28,7 +28,7 @@ Precisa de JIRA_EMAIL e JIRA_API_TOKEN (secrets do GitHub) e JIRA_SITE.
 
 Para segurar um PR (revisar com calma, esperar algo), use o rótulo "segurar" ou deixe o PR em rascunho. Do Dependabot, entra sozinho o grupo "actions" (versões das Actions dos workflows, que a CI inteira e o actionlint conferem); os pacotes npm da página esperam revisão.
 
-O PR só entra se: 1. não é rascunho, não tem o rótulo "segurar" e vem deste repositório; 2. a CI passou no commit ATUAL do PR (a CI testa a regra em Ruby, as tabelas, a função da API e a página; as prévias da Vercel estão desligadas para economizar o espaço de deploys do plano grátis); 3. o PR está atualizado com a main (o que foi testado é exatamente o que vai para a main). Atrás da main? Clique em "Update branch" e espere. Nunca roda o código do PR: só a API do GitHub e o script do Jira da main.
+O PR só entra se: 1. não é rascunho, não tem o rótulo "segurar" e vem deste repositório; 2. a CI passou no commit ATUAL do PR (a CI testa a regra em Ruby, as tabelas, a função da API e a página; não há prévia por PR); 3. o PR está atualizado com a main (o que foi testado é exatamente o que vai para a main). Atrás da main? Clique em "Update branch" e espere. Nunca roda o código do PR: só a API do GitHub e o script do Jira da main.
 
 - `actions: read`: ler as execuções da CI
 
@@ -45,6 +45,8 @@ O PR só entra se: 1. não é rascunho, não tem o rótulo "segurar" e vem deste
 - `behind=$(gh api "repos/$REPO/compare/main...$SHA" --jq .behind_by)`: 3. Atualizado com a main?
 
 - `gh pr merge "$number" --repo "$REPO" --squash --delete-branch --match-head-commit "$SHA" \`: Mensagem do commit na main: só o título do PR, sem a lista de commits da branch.
+
+- `gh workflow run cloud-run.yml --repo "$REPO" --ref main`: O merge feito com o GITHUB_TOKEN não dispara o push na main, então o deploy do Cloud Run é chamado aqui. Por isso o job pede `actions: write`.
 
 - `key=$(printf '%s' "$title" | grep -oiE '^SIMP-[0-9]+' ||`: Card do Jira: a chave vem do começo do título ("SIMP-3: ...") ou da branch.
 
@@ -64,11 +66,11 @@ As Actions estão fixadas pelo commit (o SHA), com a versão no comentário: uma
 
 - `- name: shellcheck`: Cada problema vira uma anotação no PR, com arquivo e linha. (As aspas simples são de propósito: o $err é do template do actionlint.) anotação no PR ("arquivo:linha:coluna: nível: mensagem" → "::error ...").
 
-- `ruby:`: A regra do Simples (lib/), as tabelas (data/) e a função da Vercel (api/).
+- `ruby:`: A regra do Simples (lib/), as tabelas (data/) e as funções da API (api/).
 
 - `- uses: ruby/setup-ruby@dded702b094698505298fa97dd589e6cd7f0db38 # v1.347.0`: Sem "ruby-version": a Action lê o .ruby-version.
 
-- `- name: Mesma versão do Ruby na CI e na Vercel`: A Vercel lê a versão do Gemfile; a CI, do .ruby-version. Os dois precisam bater.
+- `- name: Mesma versão do Ruby na CI e no Gemfile`: O Gemfile diz a versão do Ruby (a mesma do Dockerfile do Cloud Run); a CI lê o .ruby-version. Os dois precisam bater.
 
 - `- name: Testes`: O mínimo de 100% é cobrado pelo test/test_helper.rb.
 
@@ -112,7 +114,7 @@ Custo: o job só roda quando o texto tem o rodapé (o "if" abaixo). Nos outros c
 
 - `name: Selic`: Atualiza a Selic dos juros de mora (data/selic.yml) uma vez por mês.
 
-O Banco Central publica a Selic acumulada de cada mês (série 4390) no começo do mês seguinte. Este workflow baixa a série de 2026 em diante, regrava o data/selic.yml (SimplesNacional::Atraso.yaml_da_serie confere o formato de cada linha), roda os testes e, se algo mudou, faz o commit direto na main. O commit novo publica a API na Vercel (o data/ vai para o ar); são 12 deploys por ano.
+O Banco Central publica a Selic acumulada de cada mês (série 4390) no começo do mês seguinte. Este workflow baixa a série de 2026 em diante, regrava o data/selic.yml (SimplesNacional::Atraso.yaml_da_serie confere o formato de cada linha), roda os testes e, se algo mudou, faz o commit direto na main. Depois do commit, o workflow chama o cloud-run.yml para publicar (o push feito com o GITHUB_TOKEN não dispara outros workflows); são 12 deploys por ano.
 
 Custo: repositório público, minutos sem limite; mesmo assim, cerca de 2 min por mês. Se o Banco Central ainda não publicou o mês, nada muda e o próximo mês recupera.
 
@@ -132,11 +134,11 @@ Custo: repositório público, minutos sem limite; mesmo assim, cerca de 2 min po
 
 Custo: 6 execuções por dia de menos de 1 minuto (só curl, sem checkout nem navegador). O repositório é público: minutos sem limite.
 
-- `status:`: A Vercel avisa o GitHub com um "commit status" (contexto "Vercel") quando um deploy termina. Por isso o gatilho é "status" e não "deployment_status".
+- `workflow_run:`: Roda quando o workflow "Cloud Run" termina. Os de PR (que só montam a imagem) não contam.
 
 - `if: >-`: Em deploys, só os que deram certo e vieram da main (produção).
 
-- `concurrency:`: Uma verificação por vez. Fica no job (e não no workflow) porque cada deploy gera vários avisos de status: os que são pulados não podem cancelar o que importa.
+- `concurrency:`: Uma verificação por vez. Fica no job (e não no workflow): as execuções puladas não podem cancelar a que importa.
 
 - `expect() {`: expect CAMINHO STATUS [TEXTO]: confere o status HTTP e, se passado, um trecho da resposta. Tenta até 3 vezes (com 60 s de intervalo) antes de considerar falha.
 
@@ -150,7 +152,7 @@ Custo: 6 execuções por dia de menos de 1 minuto (só curl, sem checkout nem na
 
 - `expect "/api/cnpj?cnpj=11222333000180" 400 "CNPJ inválido"`: CNPJ com dígito errado: responde sem chamar a BrasilAPI.
 
-- `headers=$(curl --silent --max-time 30 --head "$SITE/" || true)`: Cabeçalhos de segurança da página (definidos no vercel.json).
+- `headers=$(curl --silent --max-time 30 --head "$SITE/" || true)`: Cabeçalhos de segurança da página (definidos em deploy/cloudrun/cabecalhos.json).
 
 - `- name: Fechar a issue de deploy com falha`: Deploy de produção que deu certo resolve a falha de deploy anterior.
 
@@ -176,7 +178,7 @@ O commit é feito com o GITHUB_TOKEN, e commit assim não dispara a CI (regra do
 
 ## `.rubocop.yml`
 
-- `TargetRubyVersion: 3.3`: A mesma versão do Ruby da função da Vercel (ver Gemfile).
+- `TargetRubyVersion: 3.3`: A mesma versão do Ruby do container do Cloud Run (ver Gemfile).
 
 - `Style/StringLiterals:`: Aspas duplas em tudo: assim não é preciso trocar de aspas ao interpolar.
 
@@ -186,25 +188,16 @@ O commit é feito com o GITHUB_TOKEN, e commit assim não dispara a CI (regra do
 
 ## `Gemfile`
 
-- `ruby "~> 3.3.0"`: A Vercel lê a versão do Ruby daqui (a função da API roda no Ruby 3.3). A CI lê o .ruby-version e confere que os dois batem (.github/workflows/ci.yml).
+- `ruby "~> 3.3.0"`: O Dockerfile do Cloud Run usa esta versão (a função da API roda no Ruby 3.3). A CI lê o .ruby-version e confere que os dois batem (.github/workflows/ci.yml).
 
 - `gem "br_validators", "~> 0.3", ">= 0.3.2"`: A biblioteca (lib/) não tem dependências: usa só a biblioteca padrão do Ruby. A consulta opcional de CNPJ (api/cnpj.rb) usa a gem br_validators: valida o CNPJ e consulta a BrasilAPI. A 0.2.1 é a primeira com a Consulta completa.
 
-- `group :development, :test do`: Estas gems são só para desenvolvimento e testes. A Vercel não instala nenhuma delas, porque o projeto tem BUNDLE_WITHOUT=development:test nas variáveis.
+- `group :development, :test do`: Estas gems são só para desenvolvimento e testes. O container do Cloud Run não instala nenhuma delas, porque o Dockerfile tem BUNDLE_WITHOUT=development:test.
 
 ## `Rakefile`
 
 - `Rake::TestTask.new(:test) do |task|`: bundle exec rake test (ou só bundle exec rake) roda todos os testes do Ruby.
 
-## `scripts/vercel-ignorar-build.sh`
-
-- `if [ "$VERCEL_ENV" != "production" ]; then`: A Vercel roda este script antes de cada build ("ignoreCommand" no vercel.json). saída 0 = pula o build (nenhum deploy novo); saída 1 = faz o build e publica.
-
-Por quê: no plano gratuito, o espaço que guarda os deploys (10 GB) é um só para a conta toda. Só vale publicar quando muda algo que a página ou a API usam.
-
-As prévias (branches que não são a main) já vêm desligadas pelo git.deploymentEnabled do vercel.json; a checagem do VERCEL_ENV é uma garantia.
-
-- `if git diff --quiet HEAD^ HEAD -- api data lib web vercel.json Gemfile \`: HEAD^ é o commit anterior da main. Um merge que só mudou README, testes ou workflows não mexe em nada do que vai para o ar. O ":!" exclui da comparação o que não vai para o ar: os testes e as ferramentas da página (Playwright, Lighthouse, ESLint). No primeiro commit não existe HEAD^: o git diff falha e o build acontece.
 
 ## `test/ano_2027_test.rb`
 
@@ -234,7 +227,7 @@ As prévias (branches que não são a main) já vêm desligadas pelo git.deploym
 
 ## `test/api_calcular_test.rb`
 
-- `describe "api/calcular.rb" do`: Testa a função da Vercel sem servidor: o request e o response são objetos simples com os mesmos métodos que o runtime usa. Valores fictícios.
+- `describe "api/calcular.rb" do`: Testa a função sem servidor: o request e o response são objetos simples com os mesmos métodos que o runtime usa. Valores fictícios.
 
 - `before { query.merge!("inicio" => "2026-03", "rbt12" => "", "receita_mes" => "20000.00", "`: RBT12 = 20.000 × 12 = 240.000 → Anexo I, 2ª faixa: (240.000 × 7,3% − 5.940) ÷ 240.000 = 4,825%.
 
@@ -482,7 +475,7 @@ As prévias (branches que não são a main) já vêm desligadas pelo git.deploym
 
 - `minimum_coverage 100`: Toda linha de lib/ e api/ precisa ser executada por algum teste.
 
-- `def carregar_api(nome)`: Cada arquivo de api/ define um Handler no topo (é o que a Vercel procura). Para dois deles conviverem nos testes, cada um é carregado dentro de um módulo próprio: API = carregar_api("calcular")  →  API::Handler, API::CalcularApi Cada arquivo é carregado uma vez só: carregar de novo zera a cobertura dele.
+- `def carregar_api(nome)`: Cada arquivo de api/ define um Handler no topo (é o que o deploy/cloudrun/servidor.rb procura). Para dois deles conviverem nos testes, cada um é carregado dentro de um módulo próprio: API = carregar_api("calcular")  →  API::Handler, API::CalcularApi Cada arquivo é carregado uma vez só: carregar de novo zera a cobertura dele.
 
 ## `web/e2e/pagina.spec.ts`
 
@@ -590,12 +583,12 @@ As prévias (branches que não são a main) já vêm desligadas pelo git.deploym
 
 - As fontes começam a baixar junto com o HTML (`preload`). Com o `font-display: optional` do `estilo.css`, a página não troca de fonte depois de aparecer: a troca empurrava a calculadora para baixo (CLS de 0,103 no Lighthouse da CI).
 - O tema salvo (claro ou escuro) é aplicado antes de pintar a página pelo `public/theme.js`.
-- O `canonical` aponta para o endereço principal (o automático da Vercel é protegido), e as meta tags de Open Graph dão a prévia do link no WhatsApp, Slack e LinkedIn.
+- O `canonical` aponta para o endereço principal (o do Cloud Run), e as meta tags de Open Graph dão a prévia do link no WhatsApp, Slack e LinkedIn.
 - No build, o marcador `<!--app-->` vira o HTML da página (`scripts/prerender.ts`).
 
 ## `web/public/theme.js`
 
-- `(function () {`: Aplica o tema salvo antes de a página aparecer, para não "piscar" no tema errado. Mesmo padrão do portfólio (pedrassolli.vercel.app): escuro por padrão, claro se a pessoa escolheu. Fica num arquivo, e não dentro do HTML, porque a Content-Security- Policy do vercel.json só deixa rodar scripts do próprio site.
+- `(function () {`: Aplica o tema salvo antes de a página aparecer, para não "piscar" no tema errado. Mesmo padrão do portfólio: escuro por padrão, claro se a pessoa escolheu. Fica num arquivo, e não dentro do HTML, porque a Content-Security- Policy (deploy/cloudrun/cabecalhos.json) só deixa rodar scripts do próprio site.
 
 - `}`: Navegação privada pode bloquear o localStorage; seguimos com o tema escuro.
 
@@ -735,7 +728,7 @@ Por quê: sem isso, o formulário só aparece depois que o JavaScript carrega e 
 
 - `const TEMPO_LIMITE = 15_000;`: Sem resposta em 15 s (rede ruim, função travada), a página desiste e mostra a mensagem de erro, em vez de deixar o botão em "Calculando…" para sempre.
 
-- `export async function calcular(parametros) {`: Chama a função da Vercel (api/calcular.rb). Devolve { resultado } ou { erro }, já com a mensagem para mostrar. A regra toda fica no Ruby: aqui só se monta a URL.
+- `export async function calcular(parametros) {`: Chama a função da API (api/calcular.rb). Devolve { resultado } ou { erro }, já com a mensagem para mostrar. A regra toda fica no Ruby: aqui só se monta a URL.
 
 - `return { erro: ERRO_CALCULO };`: Sem internet, tempo limite, função fora do ar ou resposta que não é JSON.
 
@@ -799,7 +792,7 @@ Os nomes ficam curtos para caber na lista do celular; a dica embaixo do campo ex
 
 - `@font-face {`: Fontes Geist (licença OFL em public/fontes/OFL.txt), só os caracteres latinos, que cobrem o português e os símbolos da conta (§, º, ×, ÷, −). Os arquivos são os do pacote @fontsource-variable. font-display: optional + o preload do index.html: a fonte chega antes da primeira pintura e o texto não muda de tamanho depois (sem deslocamento).
 
-- `:root,`: Visual no padrão do portfólio (pedrassolli.vercel.app, frontend/src/styles/tokens.css): tema escuro por padrão, com o roxo do Dracula e um toque de rubi; o claro reaproveita os mesmos nomes. O tema vem do atributo data-theme do <html> (public/theme.js e o botão). Os pares de texto e fundo passam no contraste AA (o axe confere nos testes); as bordas de campo (--campo-borda) têm pelo menos 3:1 com o fundo.
+- `:root,`: Visual no padrão do portfólio (frontend/src/styles/tokens.css): tema escuro por padrão, com o roxo do Dracula e um toque de rubi; o claro reaproveita os mesmos nomes. O tema vem do atributo data-theme do <html> (public/theme.js e o botão). Os pares de texto e fundo passam no contraste AA (o axe confere nos testes); as bordas de campo (--campo-borda) têm pelo menos 3:1 com o fundo.
 
 - `--seta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 `: Seta das listas de opções (SVG em data:, permitido pela CSP em img-src).
 
@@ -1101,7 +1094,7 @@ useSyncExternalStore porque o HTML vem pré-renderizado sem saber o tema (no bui
 
 ## `web/vite.config.ts`
 
-- `export default defineConfig({`: A página é estática: o build vai para web/dist, que a Vercel publica (ver "outputDirectory" no vercel.json).
+- `export default defineConfig({`: A página é estática: o build vai para web/dist, que o Dockerfile do Cloud Run copia para dentro do container.
 
-- `proxy: {`: Em "npm run dev", as chamadas a /api vão para a API publicada (só leitura e com cache). Para testar uma mudança no Ruby junto com a página, use "npx vercel dev".
+- `proxy: {`: Em "npm run dev", as chamadas a /api vão para a API publicada (só leitura e com cache). Para testar uma mudança no Ruby junto com a página, monte o container: docker build -f deploy/cloudrun/Dockerfile -t simples . e docker run -p 8080:8080 simples.
 

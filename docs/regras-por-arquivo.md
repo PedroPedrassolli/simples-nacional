@@ -4,7 +4,7 @@ O porquê de cada regra fiscal, com a base legal, o link da fonte oficial e a da
 
 ## `api/calcular.rb`
 
-- `module CalcularApi`: Função da Vercel que a página chama. Toda a regra fica na biblioteca (lib/); aqui só se lê a URL, confere o formato dos números e monta o JSON.
+- `module CalcularApi`: Função que a página chama. Toda a regra fica na biblioteca (lib/); aqui só se lê a URL, confere o formato dos números e monta o JSON.
 
 Uma receita só (o jeito de antes, que continua valendo): GET /api/calcular?periodo=2026-03&rbt12=500000.00&receita_mes=40000.00&anexo=3 GET /api/calcular?periodo=2026-03&rbt12=500000.00&receita_mes=40000.00&anexo=fator_r&folha12=150000.00 GET /api/calcular?periodo=2026-03&inicio=2025-11&rbt12=100000.00&receita_mes=30000.00&anexo=1 GET /api/calcular?periodo=2026-10&rbt12=3900000.00&receita_mes=400000.00&anexo=1&receita_ano=3300000.00
 
@@ -62,11 +62,11 @@ Os valores vão em reais, com ponto e até duas casas ("500000.00"); a página c
 
 - `def self.tributos(lista)`: A divisão do DAS: percentual sobre a receita e valor de cada tributo.
 
-- `Handler = proc do |request, response|`: Formato que o runtime Ruby da Vercel espera: um Proc chamado Handler.
+- `Handler = proc do |request, response|`: Um Proc chamado Handler: o `deploy/cloudrun/servidor.rb` liga cada um na rota `/api/NOME_DO_ARQUIVO`.
 
-- `parametros = request.query.to_h { |nome, valor| [nome, valor.to_s.dup.force_encoding(Encod`: O servidor da Vercel entrega os parâmetros como bytes, sem encoding.
+- `parametros = request.query.to_h { |nome, valor| [nome, valor.to_s.dup.force_encoding(Encod`: O WEBrick entrega os parâmetros como bytes, sem encoding.
 
-- `response["Cache-Control"] = "public, max-age=0, s-maxage=86400" if status == 200`: A resposta só depende da URL: a Vercel guarda em cache por um dia e responde sem rodar a função de novo (economiza execuções no plano gratuito).
+- `response["Cache-Control"] = "public, max-age=0, s-maxage=86400" if status == 200`: A resposta só depende da URL: o navegador e qualquer cache no caminho podem guardar por um dia e responder sem rodar a função de novo (economiza execuções no plano gratuito).
 
 ## `api/cnpj.rb`
 
@@ -84,9 +84,9 @@ Usa a gem br_validators: valida o CNPJ antes (CNPJ inválido nem chega à intern
 
 - `def self.data(texto)`: "2007-07-01" → "01/07/2007"; vazio ou outro formato → nil.
 
-- `Handler = proc do |request, response|`: Formato que o runtime Ruby da Vercel espera: um Proc chamado Handler.
+- `Handler = proc do |request, response|`: Um Proc chamado Handler: o `deploy/cloudrun/servidor.rb` liga cada um na rota `/api/NOME_DO_ARQUIVO`.
 
-- `response["Cache-Control"] = "public, max-age=0, s-maxage=86400" if status == 200`: Dados de cadastro mudam pouco: um dia de cache na Vercel poupa a BrasilAPI e execuções.
+- `response["Cache-Control"] = "public, max-age=0, s-maxage=86400" if status == 200`: Dados de cadastro mudam pouco: um dia de cache poupa a BrasilAPI e execuções.
 
 ## `data/anexos/2026/anexo-1.yml`
 

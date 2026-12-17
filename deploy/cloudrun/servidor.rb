@@ -4,9 +4,8 @@ require "json"
 require "webrick"
 
 raiz = File.expand_path(ARGV.fetch(0))
-vercel = JSON.parse(File.read("vercel.json"))
-cabecalhos = vercel.fetch("headers", []).map do |regra|
-  [Regexp.new("\\A#{regra['source']}\\z"), regra["headers"].to_h { |item| [item["key"], item["value"]] }]
+cabecalhos = JSON.parse(File.read("cabecalhos.json")).map do |regra|
+  [Regexp.new("\\A#{regra['caminho']}\\z"), regra["cabecalhos"]]
 end
 
 servidor = WEBrick::HTTPServer.new(

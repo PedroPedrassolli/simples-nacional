@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      actions: read
+      actions: write
       contents: write
       pull-requests: write
     concurrency:
@@ -83,6 +83,7 @@ jobs:
           gh pr merge "$number" --repo "$REPO" --squash --delete-branch --match-head-commit "$SHA" \
             --subject "$title (#$number)" --body "Mesclado automaticamente: CI aprovada."
           echo "::notice title=Auto-merge::PR #$number mesclado."
+          gh workflow run cloud-run.yml --repo "$REPO" --ref main
 
           [ "$is_bot" = "false" ] || exit 0
 

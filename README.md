@@ -3,7 +3,7 @@
 Estimativa educativa da alíquota efetiva e do DAS do Simples Nacional (e do DAS do MEI),
 com a conta explicada passo a passo. Regra de negócio confusa em código claro.
 
-**No ar:** [simples-nacional-br.vercel.app](https://simples-nacional-br.vercel.app)
+**No ar:** [simples-nacional-349061930173.southamerica-east1.run.app](https://simples-nacional-349061930173.southamerica-east1.run.app)
 
 ## O que a calculadora faz
 
@@ -79,7 +79,7 @@ IBS e a CBS à parte, com créditos (Res. CGSN 140/2018, arts. 22-A e 40-C, na r
 Opcional: informe um CNPJ para ver a empresa, o CNAE principal e se ela consta como optante
 pelo Simples (dados públicos da Receita Federal, pela BrasilAPI).
 
-**Na página:** o visual segue o do [portfólio](https://pedrassolli.vercel.app) (tema escuro por
+**Na página:** o visual segue o do [portfólio](https://portfolio-349061930173.southamerica-east1.run.app) (tema escuro por
 padrão, com botão para o claro). O formulário começa pela chave "Simples Nacional / MEI" e pelo
 mês e ano em duas listas; depois vêm uma linha por receita, a chave "Somados / Mês a mês" e
 partes opcionais (valor fixo, sublimite, tributos fora do DAS, pagamento em atraso) que abrem
@@ -113,18 +113,19 @@ data/anexos/            tabelas dos Anexos I a V de 2026 e de 2027-2028, com fon
 data/sublimite.yml      sublimite de cada ano, com o ato e o link
 data/selic.yml          Selic de cada mês (juros do atraso), atualizada todo mês por um workflow
 data/mei.yml            salário mínimo e valores fixos do MEI de cada ano, com a fonte
-api/calcular.rb         função Ruby da Vercel: recebe os números e devolve o resultado e os passos (JSON)
+api/calcular.rb         função Ruby: recebe os números e devolve o resultado e os passos (JSON)
 api/cnpj.rb             consulta opcional de CNPJ pela gem br_validators (BrasilAPI)
 web/                    React + TypeScript estrito + Vite, build estático e pré-renderizado (formulário, resultado, memória)
 test/                   Minitest, com 100% das linhas cobertas
 docs/                   regra de cada arquivo com a fonte, cuidados no código, segredos e decisões (ADRs)
-scripts/                quando a Vercel deve publicar (só se mudou algo que vai para o ar)
+deploy/cloudrun/        container do Cloud Run: servidor, cabeçalhos de segurança e Dockerfile
 .github/                CI, merge automático, Jira, Uptime, Selic, imagens dos testes visuais, rodapé dos PRs
 ```
 
 - A regra fica num lugar só, em Ruby testável. A página só mostra o que a API devolve.
-- A função da Vercel guarda só o código (sem imagem de container), e a resposta tem
-  cache de CDN: o resultado depende só dos números enviados.
+- O site roda num container do Google Cloud Run, em São Paulo: `deploy/cloudrun/servidor.rb`
+  serve a página e liga as funções de `api/`. A resposta da API pode ficar em cache: o
+  resultado depende só dos números enviados.
 - A página é estática e roda com uma Content Security Policy sem `unsafe-inline` e com
   Trusted Types (`trusted-types 'none'`): nenhum código consegue montar HTML ou script a
   partir de texto.
@@ -289,11 +290,11 @@ shellcheck. O fluxo de trabalho (cards, branches, PRs, merge automático) está 
 
 - **GitHub Actions:** repositório público, minutos sem limite. Todo job tem tempo máximo. As
   imagens dos testes visuais só são geradas quando alguém pede (`visual-update.yml`).
-- **Vercel Hobby:** só a `main` publica (prévias desligadas) e só quando muda algo que vai
-  para o ar (`scripts/vercel-ignorar-build.sh`), porque o espaço de deploys é um só para a
-  conta toda.
+- **Google Cloud Run:** cada merge automático publica a `main` (`cloud-run.yml`); não há
+  prévia por PR. Fica no gratuito com folga (no máximo 2 instâncias, sem instância parada
+  ligada).
 - **Jira Free:** sem regras de automação; os cards andam pelo `jira.yml`.
-- **BrasilAPI:** gratuita e sem chave; as respostas de CNPJ ficam um dia no cache da Vercel.
+- **BrasilAPI:** gratuita e sem chave; as respostas de CNPJ podem ficar um dia em cache.
 
 ## Documentação
 
@@ -309,7 +310,7 @@ shellcheck. O fluxo de trabalho (cards, branches, PRs, merge automático) está 
 
 ## Autor
 
-[Pedro Pedrassolli](https://pedrassolli.vercel.app), dev full-stack Ruby on Rails. Usa a gem
+[Pedro Pedrassolli](https://portfolio-349061930173.southamerica-east1.run.app), dev full-stack Ruby on Rails. Usa a gem
 [br_validators](https://rubygems.org/gems/br_validators), também dele, na consulta opcional
 de CNPJ.
 

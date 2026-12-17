@@ -46,7 +46,7 @@ jobs:
 
       - name: shellcheck
         run: |
-          if ! problems=$(shellcheck --format=gcc .github/scripts/*.sh scripts/*.sh); then
+          if ! problems=$(shellcheck --format=gcc .github/scripts/*.sh); then
             sed -E 's/^([^:]+):([0-9]+):([0-9]+): [a-z]+: (.*)$/::error file=\1,line=\2,col=\3::\4/' <<<"$problems"
             exit 1
           fi
@@ -64,7 +64,7 @@ jobs:
         with:
           bundler-cache: true
 
-      - name: Mesma versão do Ruby na CI e na Vercel
+      - name: Mesma versão do Ruby na CI e no Gemfile
         run: |
           grep -q "^ruby \"~> $(cat .ruby-version).0\"$" Gemfile ||
             { echo "::error file=Gemfile::A linha ruby do Gemfile não bate com o .ruby-version"; exit 1; }

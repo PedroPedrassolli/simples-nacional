@@ -14,8 +14,9 @@ permissões escritas no próprio job. Quem faz commit (*Selic* e *Imagens dos te
 não deixa o token gravado no `.git` (`persist-credentials: false`): ele entra só no comando
 `git push`.
 
-Não é segredo: `BUNDLE_WITHOUT` (variável comum na Vercel, para a função não instalar as gems
-de desenvolvimento e teste). A API não tem chave: a BrasilAPI e o Banco Central são abertos.
+O deploy no Google Cloud Run também não guarda chave: o GitHub prova quem é para o Google
+(Workload Identity Federation), e o `cloud-run.yml` só tem os nomes da conta, que não são
+segredo.
 
 ## Vazou um segredo
 
@@ -33,8 +34,9 @@ O GitHub barra o push de token conhecido (push protection) e avisa dos que já e
 
 A cada três meses, ou depois de mexer em algum serviço:
 
-- **Todas as contas** (GitHub, Vercel, Atlassian e Slack): verificação em duas etapas ligada.
+- **Todas as contas** (GitHub, Google Cloud, Atlassian e Slack): verificação em duas etapas ligada.
 - **GitHub** → Settings → Advanced Security: secret scanning, push protection, CodeQL na
   configuração padrão, alertas do Dependabot e o aviso privado de vulnerabilidade ligados.
-- **Vercel** → o projeto → Settings → Deployment Protection: Standard Protection.
+- **Google Cloud** → IAM: a conta `github-deploy` só com Cloud Run Admin, Artifact Registry
+  Writer e Service Account User.
 - **Atlassian** → API tokens: só os tokens em uso, com validade.

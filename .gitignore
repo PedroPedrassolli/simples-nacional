@@ -15,5 +15,4 @@ web/test-results/
 web/lighthouse-report/
 web/.lighthouseci/
 
-.vercel
 .DS_Store

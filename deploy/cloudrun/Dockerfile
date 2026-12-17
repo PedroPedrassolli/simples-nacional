@@ -13,7 +13,7 @@ RUN bundle install && gem install webrick -v "~> 1.9"
 COPY lib lib
 COPY data data
 COPY api api
-COPY vercel.json deploy/cloudrun/servidor.rb ./
+COPY deploy/cloudrun/cabecalhos.json deploy/cloudrun/servidor.rb ./
 COPY --from=front /app/web/dist dist
 ENV PORT=8080
 CMD ["ruby", "servidor.rb", "dist"]

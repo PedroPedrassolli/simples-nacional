@@ -36,7 +36,7 @@ describe "api/calcular.rb" do
       assert_equal "2018-01-01", subject.dig("tabela", "vigencia")
     end
 
-    it "pede cache de um dia na Vercel" do
+    it "pede cache de um dia" do
       subject
       assert_equal "public, max-age=0, s-maxage=86400", response["Cache-Control"]
     end

@@ -4,20 +4,22 @@ on:
   schedule:
     - cron: "41 */4 * * *"
   workflow_dispatch:
-  status:
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [Cloud Run]
+    types: [completed]
 
 permissions: {}
 
 env:
-  SITE: https://simples-nacional-br.vercel.app
+  SITE: https://simples-nacional-349061930173.southamerica-east1.run.app
 
 jobs:
   check:
     if: >-
-      github.event_name != 'status' ||
-      (github.event.context == 'Vercel' &&
-       github.event.state == 'success' &&
-       contains(github.event.branches.*.name, 'main'))
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event != 'pull_request' &&
+       github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -108,11 +110,11 @@ jobs:
           fi
 
       - name: Fechar a issue de deploy com falha
-        if: github.event_name == 'status' && steps.check.outputs.problems == ''
+        if: github.event_name == 'workflow_run' && steps.check.outputs.problems == ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          SHA: ${{ github.event.sha }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           for issue in $(gh issue list --label deploy --state open --json number --jq '.[].number'); do
             gh issue close "$issue" --comment "O commit ${SHA:0:7} foi publicado na produção e o site passou na verificação."
@@ -120,10 +122,10 @@ jobs:
 
   deploy-failed:
     if: >-
-      github.event_name == 'status' &&
-      github.event.context == 'Vercel' &&
-      (github.event.state == 'failure' || github.event.state == 'error') &&
-      contains(github.event.branches.*.name, 'main')
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.event != 'pull_request' &&
+      github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -137,12 +139,12 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          SHA: ${{ github.event.sha }}
-          DETAILS: ${{ github.event.target_url }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          DETAILS: ${{ github.event.workflow_run.html_url }}
         run: |
           gh label create deploy --color B60205 --description "Deploy de produção com falha" 2>/dev/null || true
           short="${SHA:0:7}"
-          body="$(printf 'A Vercel não conseguiu publicar o commit %s na produção. O site continua na versão anterior.\n\nDetalhes e logs: %s' "$SHA" "$DETAILS")"
+          body="$(printf 'O Cloud Run não conseguiu publicar o commit %s na produção. O site continua na versão anterior.\n\nDetalhes e logs: %s' "$SHA" "$DETAILS")"
           issue=$(gh issue list --label deploy --state open --json number --jq '.[0].number')
           if [ -z "$issue" ]; then
             gh issue create --label deploy --title "Deploy de produção falhou ($short)" --body "$body"

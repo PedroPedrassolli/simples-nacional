@@ -17,6 +17,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
+      actions: write
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -58,4 +59,5 @@ jobs:
           git add data/selic.yml
           git commit -m "Atualiza a Selic até $ultimo"
           git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
+          gh workflow run cloud-run.yml --repo "$GITHUB_REPOSITORY" --ref main
           echo "::notice title=Selic::data/selic.yml atualizado até $ultimo"
