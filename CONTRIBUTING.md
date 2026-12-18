@@ -182,8 +182,9 @@ opcionais na hora certa; um teste confere que ele bate com o YAML.
 - Nunca escreva o marcador que pula a CI (colchetes com "skip ci") numa mensagem de
   commit, nem citado: ele pula a CI do push e do PR, e o PR não entra.
 - **Google Cloud Run:** o site roda num container em São Paulo (`deploy/cloudrun/`).
-  - Cada merge automático publica a `main` (`cloud-run.yml`). Um PR que mexe em
-    `deploy/cloudrun/` monta a imagem e testa antes.
-  - Não há prévia por PR: a CI testa a regra, a função e a página no navegador.
+  - Cada merge automático publica a `main` (`cloud-run.yml`). Se a publicação falha, ele abre
+    uma issue com o rótulo `deploy`, e o Uptime fecha quando a próxima passa.
+  - Não há prévia por PR: a CI testa a regra, a função, a página no navegador e a própria
+    imagem do container (job `imagem`, com a conta conhecida de R$ 2.339,44), em todo PR.
   - O container instala o Ruby sem as gems de teste (`BUNDLE_WITHOUT=development:test` no
     Dockerfile).

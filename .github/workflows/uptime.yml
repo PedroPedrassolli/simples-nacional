@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "41 */4 * * *"
   workflow_dispatch:
+    inputs:
+      publicado:
+        description: "Commit que o Cloud Run acabou de publicar"
+        type: string
+        default: ""
   workflow_run: # zizmor: ignore[dangerous-triggers]
     workflows: [Cloud Run]
     types: [completed]
@@ -110,11 +115,11 @@ jobs:
           fi
 
       - name: Fechar a issue de deploy com falha
-        if: github.event_name == 'workflow_run' && steps.check.outputs.problems == ''
+        if: (github.event_name == 'workflow_run' || inputs.publicado != '') && steps.check.outputs.problems == ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          SHA: ${{ github.event.workflow_run.head_sha }}
+          SHA: ${{ github.event.workflow_run.head_sha || inputs.publicado }}
         run: |
           for issue in $(gh issue list --label deploy --state open --json number --jq '.[].number'); do
             gh issue close "$issue" --comment "O commit ${SHA:0:7} foi publicado na produção e o site passou na verificação."
