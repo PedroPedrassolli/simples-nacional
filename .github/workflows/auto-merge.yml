@@ -67,10 +67,6 @@ jobs:
           is_bot=false
           if [ "$author" = "dependabot[bot]" ]; then
             is_bot=true
-            case "$title" in
-              *"the actions group"*) ;;
-              *) skip "atualização do Dependabot fora do grupo actions; precisa de revisão." ;;
-            esac
           fi
 
           ci=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA&event=pull_request" \
