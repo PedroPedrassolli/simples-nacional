@@ -4,6 +4,9 @@ COPY web/package.json web/package-lock.json ./
 RUN npm ci
 COPY web ./
 RUN npm run build
+RUN apt-get update && apt-get install -y --no-install-recommends brotli && rm -rf /var/lib/apt/lists/* \
+  && find dist -type f -regex '.*\.\(html\|js\|css\|svg\|txt\|json\|xml\)' \
+    -exec brotli --keep --best {} + -exec gzip --keep --best {} +
 
 FROM ruby:3.3-slim
 ENV BUNDLE_WITHOUT=development:test

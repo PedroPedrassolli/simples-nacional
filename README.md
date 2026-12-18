@@ -3,7 +3,7 @@
 Estimativa educativa da alíquota efetiva e do DAS do Simples Nacional (e do DAS do MEI),
 com a conta explicada passo a passo. Regra de negócio confusa em código claro.
 
-**No ar:** [simples-nacional-349061930173.southamerica-east1.run.app](https://simples-nacional-349061930173.southamerica-east1.run.app)
+**No ar:** [simples-nacional.cloud.run](https://simples-nacional.cloud.run)
 
 ## O que a calculadora faz
 
@@ -79,7 +79,7 @@ IBS e a CBS à parte, com créditos (Res. CGSN 140/2018, arts. 22-A e 40-C, na r
 Opcional: informe um CNPJ para ver a empresa, o CNAE principal e se ela consta como optante
 pelo Simples (dados públicos da Receita Federal, pela BrasilAPI).
 
-**Na página:** o visual segue o do [portfólio](https://portfolio-349061930173.southamerica-east1.run.app) (tema escuro por
+**Na página:** o visual segue o do [portfólio](https://pedrassolli.cloud.run) (tema escuro por
 padrão, com botão para o claro). O formulário começa pela chave "Simples Nacional / MEI" e pelo
 mês e ano em duas listas; depois vêm uma linha por receita, a chave "Somados / Mês a mês" e
 partes opcionais (valor fixo, sublimite, tributos fora do DAS, pagamento em atraso) que abrem
@@ -310,7 +310,7 @@ shellcheck. O fluxo de trabalho (cards, branches, PRs, merge automático) está 
 
 ## Autor
 
-[Pedro Pedrassolli](https://portfolio-349061930173.southamerica-east1.run.app), dev full-stack Ruby on Rails. Usa a gem
+[Pedro Pedrassolli](https://pedrassolli.cloud.run), dev full-stack Ruby on Rails. Usa a gem
 [br_validators](https://rubygems.org/gems/br_validators), também dele, na consulta opcional
 de CNPJ.
 
