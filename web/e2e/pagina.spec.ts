@@ -375,12 +375,12 @@ test("abre os campos do sublimite sozinho e mostra o ICMS fora do DAS", async ({
   await page.getByLabel("Créditos de ICMS").fill("20.000");
   await calcular(page);
 
+  await expect(page.locator(".guia").getByText("O ICMS deste mês não entra no DAS")).toBeVisible();
+  await expect(page.locator(".fora")).toContainText("R$ 52.000,00");
   expect([chamadas[0]?.get("receita_ano"), chamadas[0]?.get("receita_ano_anterior")]).toEqual([
     "3300000.00",
     "3700000.00",
   ]);
-  await expect(page.locator(".guia").getByText("O ICMS deste mês não entra no DAS")).toBeVisible();
-  await expect(page.locator(".fora")).toContainText("R$ 52.000,00");
 });
 
 test("esconde a receita do ano em janeiro", async ({ page }) => {
