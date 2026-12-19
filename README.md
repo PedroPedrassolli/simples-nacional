@@ -244,7 +244,8 @@ art. 18 da LC 123/2006.
 - [Portal do Simples Nacional: opção pelo regime regular do IBS e da CBS para 2027](https://www8.receita.fazenda.gov.br/simplesnacional/noticias/NoticiaCompleta.aspx?id=c739e03c-8482-473f-8e82-f38ec3b13637).
 - [Lei nº 9.430/1996 (Planalto)](https://www.planalto.gov.br/ccivil_03/leis/l9430.htm): multa e
   juros de mora (art. 61). Selic acumulada no mês: [série 4390 do Banco Central](https://api.bcb.gov.br/dados/serie/bcdata.sgs.4390/dados?formato=json&dataInicial=01/01/2026),
-  em `data/selic.yml`. Conferido em 03/11/2026.
+  em `data/selic.yml`, atualizada todo mês pelo workflow Selic (a data da última conferência fica
+  no próprio arquivo).
 - [Convênio ICMS nº 142/2018 (Confaz)](https://www.confaz.fazenda.gov.br/legislacao/convenios/2018/CV142_18):
   MVA e ICMS próprio do remetente do Simples na substituição tributária. Conferido em 03/11/2026.
 - [Decreto nº 12.797/2025 (Planalto)](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12797.htm):

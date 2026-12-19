@@ -120,7 +120,7 @@ Custo: o job só roda quando o texto tem o rodapé (o "if" abaixo). Nos outros c
 
 - `name: Selic`: Atualiza a Selic dos juros de mora (data/selic.yml) uma vez por mês.
 
-O Banco Central publica a Selic acumulada de cada mês (série 4390) no começo do mês seguinte. Este workflow baixa a série de 2026 em diante, regrava o data/selic.yml (SimplesNacional::Atraso.yaml_da_serie confere o formato de cada linha), roda os testes e, se algo mudou, faz o commit direto na main. Depois do commit, o workflow chama o cloud-run.yml para publicar (o push feito com o GITHUB_TOKEN não dispara outros workflows); são 12 deploys por ano.
+O Banco Central publica a Selic acumulada de cada mês (série 4390) no começo do mês seguinte. Este workflow baixa a série de 2026 em diante, regrava o data/selic.yml (SimplesNacional::Atraso.yaml_da_serie confere o formato de cada linha), roda os testes e, se algo mudou, faz o commit direto na main. A série também traz o mês corrente, com a Selic acumulada só até o dia: o yaml_da_serie deixa de fora o mês da conferência e os seguintes, senão a tabela teria um mês pela metade (juros menores e sem o aviso de mês sem Selic). Foi isso que travou a execução de 04/12/2026 (SIMP-52). Depois do commit, o workflow chama o cloud-run.yml para publicar (o push feito com o GITHUB_TOKEN não dispara outros workflows); são 12 deploys por ano.
 
 Custo: repositório público, minutos sem limite; mesmo assim, cerca de 2 min por mês. Se o Banco Central ainda não publicou o mês, nada muda e o próximo mês recupera.
 
@@ -269,6 +269,8 @@ O commit é feito com o GITHUB_TOKEN, e commit assim não dispara a CI (regra do
 ## `test/atraso_test.rb`
 
 - `describe SimplesNacional::Atraso do`: Multa e juros do DAS pago em atraso (Lei 9.430/1996, art. 61; Res. CGSN 140/2018, art. 40). Selic de data/selic.yml: maio de 2026 1,07% e junho 1,12%.
+
+- `def com_selic_publicada_ate(ultimo_mes)`: Os testes de mês sem Selic usam a tabela cortada num mês fixo. Com o arquivo de verdade, eles quebravam assim que o mês saía (o de dezembro de 2026 quebraria a atualização de janeiro). O `ensure` limpa a tabela guardada, e o próximo teste lê o arquivo de novo.
 
 - `def moveis(ano) # rubocop:disable Metrics/AbcSize, Metrics/MethodLength`: Carnaval (segunda e terça), Sexta-Feira Santa e Corpus Christi, a partir da Páscoa (algoritmo de Meeus/Jones/Butcher), de 2026 a 2029. É uma conta de referência, copiada do algoritmo como ele é publicado: quebrar em partes só para o RuboCop a deixaria mais difícil de conferir.
 
