@@ -1,5 +1,5 @@
 fonte: https://api.bcb.gov.br/dados/serie/bcdata.sgs.4390/dados?formato=json
-conferido_em: "2026-11-03"
+conferido_em: "2026-12-19"
 meses:
   "2026-01": "1.16"
   "2026-02": "1.00"
@@ -11,3 +11,4 @@ meses:
   "2026-08": "1.09"
   "2026-09": "1.08"
   "2026-10": "1.07"
+  "2026-11": "0.97"
