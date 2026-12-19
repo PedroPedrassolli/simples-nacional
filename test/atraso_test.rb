@@ -8,6 +8,14 @@ describe SimplesNacional::Atraso do
 
   subject { SimplesNacional::Atraso.calcular(100_000, periodo, pagamento) }
 
+  def com_selic_publicada_ate(ultimo_mes)
+    tabela = SimplesNacional::Atraso.taxas.select { |mes, _taxa| mes <= ultimo_mes }
+    SimplesNacional::Atraso.instance_variable_set(:@taxas, tabela)
+    yield
+  ensure
+    SimplesNacional::Atraso.instance_variable_set(:@taxas, nil)
+  end
+
   describe "vencimento" do
     def vencimento(mes) = SimplesNacional::Atraso.vencimento(SimplesNacional::Entrada.mes(mes))
 
@@ -79,9 +87,11 @@ describe SimplesNacional::Atraso do
     let(:pagamento) { Date.new(2027, 1, 10) }
 
     it "deixa o mês de fora e diz qual é" do
-      assert_equal ["2026-12"], subject.sem_selic
-      assert_equal Rational(1, 100), subject.juros_percentual
-      assert_equal Rational(99, 625), subject.multa_percentual
+      com_selic_publicada_ate("2026-11") do
+        assert_equal ["2026-12"], subject.sem_selic
+        assert_equal Rational(1, 100), subject.juros_percentual
+        assert_equal Rational(99, 625), subject.multa_percentual
+      end
     end
   end
 
@@ -123,6 +133,12 @@ describe SimplesNacional::Atraso do
       assert_equal({ "2026-01" => "1.16", "2026-02" => "1.00" }, dados["meses"])
       assert_equal "2026-12-05", dados["conferido_em"]
       assert yaml.start_with?("fonte: https://api.bcb.gov.br/dados/serie/bcdata.sgs.4390/")
+    end
+
+    it "deixa de fora o mês da conferência, que o Banco Central publica pela metade" do
+      serie = '[{"data":"01/11/2026","valor":"0.97"},{"data":"01/12/2026","valor":"0.71"}]'
+      dados = YAML.safe_load(SimplesNacional::Atraso.yaml_da_serie(serie, "2026-12-04"))
+      assert_equal({ "2026-11" => "0.97" }, dados["meses"])
     end
 
     it "recusa uma série que não é mensal" do
@@ -171,14 +187,21 @@ describe SimplesNacional::Atraso do
     end
 
     it "avisa quais meses ainda não têm Selic" do
-      resultado, = passo("2026-10", "2027-03-10")
-      aviso = SimplesNacional::Avisos.montar(resultado).join
-      assert_match(/A Selic de dezembro de 2026, janeiro de 2027 e fevereiro de 2027 ainda não foi publicada/, aviso)
-      assert_match(/os juros de mora estão sem esses meses/, aviso)
+      com_selic_publicada_ate("2026-11") do
+        resultado, = passo("2026-10", "2027-03-10")
+        aviso = SimplesNacional::Avisos.montar(resultado).join
+        assert_match(/A Selic de dezembro de 2026, janeiro de 2027 e fevereiro de 2027 ainda não foi publicada/, aviso)
+        assert_match(/os juros de mora estão sem esses meses/, aviso)
+      end
     end
   end
 
   it "lê a Selic do data/selic.yml como fração" do
     assert_equal Rational(116, 10_000), SimplesNacional::Atraso.taxas.fetch("2026-01")
+  end
+
+  it "só tem no data/selic.yml meses fechados antes da conferência" do
+    dados = YAML.safe_load_file(SimplesNacional::Atraso::ARQUIVO)
+    assert_empty(dados["meses"].keys.reject { |mes| mes < dados["conferido_em"][0, 7] })
   end
 end

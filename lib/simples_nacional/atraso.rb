@@ -88,17 +88,23 @@ module SimplesNacional
     end
 
     def self.yaml_da_serie(json, conferido_em)
-      meses = JSON.parse(json).to_h do |linha|
-        dia, mes, ano = linha.fetch("data").split("/")
-        raise ArgumentError, "data inesperada: #{linha}" unless dia == "01" && /\A\d+\.\d+\z/.match?(linha["valor"])
-
-        ["#{ano}-#{mes}", linha["valor"]]
-      end
+      meses = meses_fechados(JSON.parse(json), conferido_em[0, 7])
       linhas = meses.sort.map { |mes, taxa| %(  "#{mes}": "#{taxa}") }
       "fonte: https://api.bcb.gov.br/dados/serie/bcdata.sgs.4390/dados?formato=json\n" \
         "conferido_em: \"#{conferido_em}\"\nmeses:\n#{linhas.join("\n")}\n"
     end
 
-    private_class_method :data, :fim_do_mes, :percentuais, :juros_do_mes_do_pagamento, :meses_de_juros, :ler
+    def self.meses_fechados(serie, mes_aberto)
+      meses = serie.to_h do |linha|
+        dia, mes, ano = linha.fetch("data").split("/")
+        raise ArgumentError, "data inesperada: #{linha}" unless dia == "01" && /\A\d+\.\d+\z/.match?(linha["valor"])
+
+        ["#{ano}-#{mes}", linha["valor"]]
+      end
+      meses.reject { |mes, _taxa| mes >= mes_aberto }
+    end
+
+    private_class_method :data, :fim_do_mes, :percentuais, :juros_do_mes_do_pagamento, :meses_de_juros, :ler,
+                         :meses_fechados
   end
 end

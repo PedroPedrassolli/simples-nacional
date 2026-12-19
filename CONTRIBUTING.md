@@ -108,7 +108,8 @@ opcionais na hora certa; um teste confere que ele bate com o YAML.
 
 - **Selic (juros do atraso):** o workflow `selic.yml` roda no dia 3 de cada mês (ou à mão, em
   Actions → Selic → Run workflow), baixa a série 4390 do Banco Central, regrava o
-  `data/selic.yml`, roda os testes e faz o commit na `main` só se entrou um mês novo. O commit
+  `data/selic.yml` só com os meses já fechados (o mês corrente vem pela metade e fica de fora),
+  roda os testes e faz o commit na `main` só se entrou um mês novo. O commit
   publica a API (o `data/` vai para o ar). Se o mês ainda não saiu, a API calcula sem ele e avisa.
 - **Salário mínimo (MEI):** sai num decreto em dezembro. Acrescente o ano em `data/mei.yml`
   (valor, ato e link do Planalto). Enquanto o ano não estiver lá, a página pede o valor.
