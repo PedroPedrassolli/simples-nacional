@@ -6,7 +6,7 @@ O que não dá para ler no nome nem no teste: página, testes, scripts e workflo
 
 - `version: 2`: O Dependabot abre PRs semanais atualizando as Actions dos workflows e os pacotes npm da página. A biblioteca Ruby não tem dependências, e as ferramentas de teste (Minitest, RuboCop...) já vêm sempre na versão mais nova na CI, porque o Gemfile.lock não é versionado.
 
-As Actions estão fixadas pelo commit (SHA) com a versão no comentário ("@3d3c42e... # v7.0.1"); o Dependabot atualiza os dois juntos. O grupo "actions" entra sozinho quando a CI passa (ver workflows/auto-merge.yml); os pacotes npm esperam revisão.
+As Actions estão fixadas pelo commit (SHA) com a versão no comentário ("@3d3c42e... # v7.0.1"); o Dependabot atualiza os dois juntos. Todo PR dele entra sozinho quando a CI passa, um por vez (ver workflows/auto-merge.yml).
 
 Grupos por família: pacotes que dependem uns dos outros (ex.: eslint e @eslint/js; vite e @vitejs/plugin-react) sobem juntos, senão a CI falha por falta do par. cooldown: espera alguns dias antes de sugerir uma versão recém-lançada.
 
@@ -26,7 +26,7 @@ Precisa de JIRA_EMAIL e JIRA_API_TOKEN (secrets do GitHub) e JIRA_SITE.
 
 - `name: Auto-merge`: Mescla sozinho os PRs que passam em todas as verificações.
 
-Para segurar um PR (revisar com calma, esperar algo), use o rótulo "segurar" ou deixe o PR em rascunho. Do Dependabot, entra sozinho o grupo "actions" (versões das Actions dos workflows, que a CI inteira e o actionlint conferem); os pacotes npm da página esperam revisão.
+Para segurar um PR (revisar com calma, esperar algo), use o rótulo "segurar" ou deixe o PR em rascunho. Do Dependabot, todo PR entra sozinho, de qualquer grupo ou versão: a CI segura o que quebra.
 
 O PR só entra se: 1. não é rascunho, não tem o rótulo "segurar" e vem deste repositório; 2. a CI passou no commit ATUAL do PR (a CI testa a regra em Ruby, as tabelas, a função da API e a página; não há prévia por PR); 3. o PR está atualizado com a main (o que foi testado é exatamente o que vai para a main). Atrás da main? Clique em "Update branch" e espere. Nunca roda o código do PR: só a API do GitHub e o script do Jira da main.
 
@@ -40,7 +40,7 @@ O PR só entra se: 1. não é rascunho, não tem o rótulo "segurar" e vem deste
 
 - `[ "$from_fork" = "false" ] || skip "vem de um fork; precisa de revisão."`: 1. O PR pode entrar sozinho?
 
-- `ci=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA&event=pull_request" \`: 2. A CI passou no commit atual?
+- `ci=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA" \`: 2. A CI passou no commit atual?
 
 - `behind=$(gh api "repos/$REPO/compare/main...$SHA" --jq .behind_by)`: 3. Atualizado com a main?
 

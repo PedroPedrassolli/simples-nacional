@@ -6,6 +6,11 @@ on:
     types: [completed]
   pull_request:
     types: [unlabeled, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Commit que a CI acabou de testar
+        required: true
 
 permissions: {}
 
@@ -16,9 +21,11 @@ jobs:
   merge:
     if: >-
       (github.event_name == 'workflow_run' &&
-       github.event.workflow_run.conclusion == 'success' &&
+       (github.event.workflow_run.conclusion == 'success' ||
+        startsWith(github.event.workflow_run.head_branch, 'dependabot/')) &&
        github.event.workflow_run.event == 'pull_request') ||
-      github.event_name == 'pull_request'
+      github.event_name == 'pull_request' ||
+      github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -26,18 +33,32 @@ jobs:
       contents: write
       pull-requests: write
     concurrency:
-      group: auto-merge-${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
+      group: auto-merge-${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha || inputs.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           persist-credentials: false
 
+      - name: Esperar a CI que chamou terminar
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ inputs.sha }}
+        run: |
+          for _ in {1..12}; do
+            status=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA" \
+              --jq '.workflow_runs[0].status')
+            [ "$status" != "completed" ] || exit 0
+            sleep 5
+          done
+
       - name: Mesclar, se o PR puder entrar
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          SHA: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha || inputs.sha }}
           JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
           JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
         run: |
@@ -69,7 +90,7 @@ jobs:
             is_bot=true
           fi
 
-          ci=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA&event=pull_request" \
+          ci=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA" \
             --jq '.workflow_runs[0] | if . == null then "pendente" else (.conclusion // .status) end')
           [ "$ci" = "success" ] || skip "CI do commit ${SHA:0:7}: $ci."
 
@@ -88,3 +109,10 @@ jobs:
           if [ -n "$key" ]; then
             .github/scripts/jira-transition.sh "${key^^}" "Concluído" "new,indeterminate"
           fi
+
+      - name: Atualizar o próximo PR do Dependabot
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: .github/scripts/dependabot-queue.sh

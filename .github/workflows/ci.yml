@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -43,6 +44,9 @@ jobs:
         env:
           VERSION: 1.32.0
         run: pipx run "zizmor==$VERSION" --offline --min-severity medium --format github .github/workflows
+
+      - name: Testes da fila do Dependabot
+        run: .github/scripts/dependabot-queue.test.sh
 
       - name: shellcheck
         run: |
@@ -185,3 +189,17 @@ jobs:
           grep -qi "^cache-control: no-cache" <<< "$cabecalhos"
         env:
           TESTE: /api/calcular?periodo=2026-03&rbt12=500000.00&atividades=revenda:30000.00:st_icms;servicos_3:10000.00
+
+  auto-merge:
+    name: Chamar o auto-merge
+    if: always() && github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/dependabot/')
+    needs: [workflows, ruby, web, imagem]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Avisar que a CI deste commit terminou
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run auto-merge.yml --repo "$GITHUB_REPOSITORY" --ref main -f sha="$GITHUB_SHA"
