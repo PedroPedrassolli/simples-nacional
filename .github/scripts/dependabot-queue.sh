@@ -7,7 +7,7 @@ notice() {
 
 ci_state() {
   gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$1" --jq '
-    .workflow_runs[0]
+    [.workflow_runs[] | select(.conclusion != "action_required")][0]
     | if . == null then "none" elif .status != "completed" then "running" else .conclusion end'
 }
 
@@ -17,7 +17,7 @@ commits_behind() {
 
 update_with_main() {
   gh api -X POST "repos/$REPO/merges" -f base="$1" -f head=main \
-    -f commit_message="Atualiza com a main [dependabot skip]" > /dev/null
+    -f commit_message="Atualiza com a main [dependabot skip]" --jq .sha
 }
 
 open_prs=$(gh api "repos/$REPO/pulls?state=open&base=main&per_page=100" --jq '
@@ -45,7 +45,11 @@ done <<<"$open_prs"
 
 for pr in "${waiting[@]}"; do
   read -r number branch <<<"$pr"
-  if update_with_main "$branch"; then
+  if update=$(update_with_main "$branch"); then
+    if [ -z "$update" ]; then
+      notice "PR #$number já foi atualizado por outra execução."
+      exit 0
+    fi
     gh workflow run ci.yml --repo "$REPO" --ref "$branch"
     notice "PR #$number atualizado com a main; CI disparada."
     exit 0

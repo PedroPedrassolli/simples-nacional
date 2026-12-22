@@ -192,7 +192,7 @@ jobs:
 
   auto-merge:
     name: Chamar o auto-merge
-    if: always() && github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/dependabot/')
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/dependabot/') }}
     needs: [workflows, ruby, web, imagem]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
