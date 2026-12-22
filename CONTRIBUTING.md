@@ -120,6 +120,9 @@ opcionais na hora certa; um teste confere que ele bate com o YAML.
   espera sempre a CI do commit.
 - Merge feito pelo `GITHUB_TOKEN` não dispara outros workflows. Por isso o
   `auto-merge.yml` move o card do Jira ele mesmo.
+- Os PRs do Dependabot entram em fila: no fim de cada execução, o `auto-merge.yml` chama o
+  `dependabot-queue.sh`, que atualiza com a `main` o próximo PR verde e roda a CI nele, um por
+  vez. O último job dessa CI chama o auto-merge de novo.
 - Workflows disparados por `workflow_run` ou `status` (Auto-merge, Uptime) usam a versão que
   está na `main`. Se você mudar o
   `auto-merge.yml`, abra o PR como rascunho: até o merge, quem decide é a versão antiga.
