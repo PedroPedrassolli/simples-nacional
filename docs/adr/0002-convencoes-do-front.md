@@ -6,7 +6,7 @@
 ## Contexto
 
 A página era JavaScript com JSX: um campo errado na resposta da API ou um nome de campo do
-formulário com erro de digitação só aparecia no navegador. O GX Project já segue convenções que
+formulário com erro de digitação só aparecia no navegador. O Duel Project já segue convenções que
 pegam isso antes do PR, e o Pedro pediu as mesmas nos outros projetos.
 
 ## Decisão

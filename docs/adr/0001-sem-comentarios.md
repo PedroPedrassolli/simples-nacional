@@ -1,14 +1,14 @@
 # ADR 0001: código sem comentários
 
 - **Data:** 13/12/2026
-- **Situação:** aceita (SIMP-38). É a mesma regra do GX Project.
+- **Situação:** aceita (SIMP-38). É a mesma regra do Duel Project.
 
 ## Contexto
 
 As regras fiscais estavam explicadas em comentários, com a base legal, o link e a data da
 conferência espalhados pelo código, pelos YAML e pela página. Comentário envelhece sem
 ninguém perceber e não aparece para quem procura "onde está a regra do Fator R". O Pedro
-pediu a regra do GX Project aqui também.
+pediu a regra do Duel Project aqui também.
 
 ## Decisão
 
