@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "23 10 * * 5"
   workflow_dispatch:
 
 permissions:
@@ -45,8 +47,10 @@ jobs:
           VERSION: 1.32.0
         run: pipx run "zizmor==$VERSION" --offline --min-severity medium --format github .github/workflows
 
-      - name: Testes da fila do Dependabot
-        run: .github/scripts/dependabot-queue.test.sh
+      - name: Testes da fila do Dependabot e das vulnerabilidades
+        run: |
+          .github/scripts/dependabot-queue.test.sh
+          .github/scripts/vulnerabilidades.test.sh
 
       - name: shellcheck
         run: |
@@ -121,7 +125,9 @@ jobs:
         run: npm run format:check
 
       - name: Vulnerabilidades nos pacotes
-        run: npm audit --omit=dev --audit-level=high
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ../.github/scripts/vulnerabilidades.sh
 
       - name: Build
         run: npm run build
