@@ -27,6 +27,11 @@ sha=${2##*[=.]}
 case "$2" in
   */pulls\?*) data=$(cat "$WORK/prs.json") ;;
   */runs\?*) data=$(jq --arg sha "$sha" '{workflow_runs: [.[] | select(.head.sha == $sha) | .ci[]]}' "$WORK/prs.json") ;;
+  */commits/*)
+    message="deps: bump"
+    [ "${2##*/}" != "${RETRIED:-}" ] || message="Atualiza com a main [dependabot skip]"
+    data=$(jq -n --arg message "$message" '{commit: {message: $message}}')
+    ;;
   */compare/*) data=$(jq --arg sha "$sha" '.[] | select(.head.sha == $sha) | {behind_by: .behind}' "$WORK/prs.json") ;;
   *) exit 1 ;;
 esac
@@ -80,7 +85,16 @@ check "sem PR aberto, não faz nada" "" < /dev/null
   check "CI rodando num PR atrasado não trava a fila" "main -> b8;ci b8"
 
 { pr 7 1 failure; pr 8 0 failure; pr 9 1 success; } |
-  check "pula os PRs com a CI vermelha" "main -> b9;ci b9"
+  check "o PR verde passa na frente do vermelho" "main -> b9;ci b9"
+
+{ pr 7 1 failure; pr 8 0 success; } |
+  check "PR vermelho atrás da main ganha mais uma chance" "main -> b7;ci b7"
+
+{ pr 7 1 failure; pr 8 1 failure; } |
+  RETRIED=sha7 check "não repete o vermelho que a fila já atualizou" "main -> b8;ci b8"
+
+{ pr 7 0 failure; } |
+  check "não mexe em PR vermelho que já está em dia" ""
 
 { pr 7 1 none; pr 8 0 success; } |
   check "não mexe em PR sem CI nem em PR pronto para entrar" ""

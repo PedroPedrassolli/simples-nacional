@@ -82,7 +82,7 @@ As Actions estão fixadas pelo commit (o SHA), com a versão no comentário: uma
 
 - `- name: Testes (node --test)`: Funções puras do formulário (src/*.test.js).
 
-- `- name: Vulnerabilidades nos pacotes`: Só dependências que vão para o site (sem as de desenvolvimento) e só nível alto, para a CI não ficar vermelha por avisos que não chegam ao visitante.
+- `- name: Vulnerabilidades nos pacotes`: Só dependências que vão para o site (sem as de desenvolvimento) e só nível alto, para a CI não ficar vermelha por avisos que não chegam ao visitante. Compara com a `main`: só barra o que o PR traz.
 
 - `- name: Testes no navegador (Playwright)`: Acessibilidade (axe, temas claro e escuro), 320 px sem rolagem lateral e textos.
 

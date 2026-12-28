@@ -15,6 +15,10 @@ commits_behind() {
   gh api "repos/$REPO/compare/main...$1" --jq .behind_by
 }
 
+updated_by_queue() {
+  gh api "repos/$REPO/commits/$1" --jq '.commit.message | startswith("Atualiza com a main")'
+}
+
 update_with_main() {
   gh api -X POST "repos/$REPO/merges" -f base="$1" -f head=main \
     -f commit_message="Atualiza com a main [dependabot skip]" --jq .sha
@@ -28,6 +32,7 @@ open_prs=$(gh api "repos/$REPO/pulls?state=open&base=main&per_page=100" --jq '
   | "\(.number) \(.head.ref) \(.head.sha)"')
 
 waiting=()
+retrying=()
 while read -r number branch sha; do
   [ -n "$number" ] || continue
   ci=$(ci_state "$sha")
@@ -41,9 +46,13 @@ while read -r number branch sha; do
   if [ "$behind" != "0" ] && [ "$ci" = "success" ]; then
     waiting+=("$number $branch")
   fi
+
+  if [ "$behind" != "0" ] && [ "$ci" = "failure" ] && [ "$(updated_by_queue "$sha")" = "false" ]; then
+    retrying+=("$number $branch")
+  fi
 done <<<"$open_prs"
 
-for pr in "${waiting[@]}"; do
+for pr in "${waiting[@]}" "${retrying[@]}"; do
   read -r number branch <<<"$pr"
   if update=$(update_with_main "$branch"); then
     if [ -z "$update" ]; then
